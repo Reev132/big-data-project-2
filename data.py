@@ -2,6 +2,7 @@ from datetime import datetime
 from requests import Session 
 from requests.adapters import HTTPAdapter
 from urllib3.util import Retry
+from tqdm import tqdm 
 
 import json 
 import os
@@ -28,7 +29,7 @@ retries = Retry(
 
 httpSession.mount('https://', HTTPAdapter(max_retries=retries))
 
-PAGE_SIZE = 1000
+PAGE_SIZE = 50000
 
 DATE_COLUMN = "cmplnt_fr_dt"
 START_INCLUSIVE = datetime(2022, 1, 1)
@@ -36,7 +37,7 @@ END_EXCLUSIVE = datetime(2025, 1, 1)
 
 def fetchComplaintDataHistoricPage(lastId):
     """ 
-    Does a fetch via GET for a single NYPD Complaint data page with limit (API docs said 1000 is ceiling of limit) + the last id fetched + where string to filter via dates between January 2022 to December 2024
+    Does a fetch via GET for a single NYPD Complaint data page with limit (API docs said 1000 is default ceiling of limit) + the last id fetched + where string to filter via dates between January 2022 to December 2024
     """
 
     whereString = ( 
@@ -78,35 +79,44 @@ def getColumns():
     """
     Field names from the dataset's metadata
     """
-    r = httpSession.get(
+    httpRequestColumns = httpSession.get(
         "https://data.cityofnewyork.us/api/views/qgea-i56i/columns.json", timeout=60
     )
-    r.raise_for_status()
-    return [c["fieldName"] for c in r.json() if not c["fieldName"].startswith(":")]
+    httpRequestColumns.raise_for_status()
+    return [c["fieldName"] for c in httpRequestColumns.json() if not c["fieldName"].startswith(":")]
+
+def getExpectedCount():
+    httpRequestCount = httpSession.get(URL, params={
+        "$select": "count(*)",
+        "$where": f"{DATE_COLUMN} >= '{START_INCLUSIVE.isoformat()}' "
+                  f"AND {DATE_COLUMN} < '{END_EXCLUSIVE.isoformat()}'",
+    }, timeout=120)
+    httpRequestCount.raise_for_status()
+    return int(httpRequestCount.json()[0]["count"])
+
 
 def downloadAsParquet(path="complaints.parquet"):
     columns = getColumns()
     schema = pa.schema([(c, pa.string()) for c in columns])
+    expected = getExpectedCount()
     lastId, total = None, 0
 
-    with pq.ParquetWriter(path, schema) as writer:
+    with pq.ParquetWriter(path, schema) as writer, tqdm(total=expected, unit="rows", unit_scale=True) as bar:
         while True:
-            initialTime = time.time()
             page = fetchComplaintDataHistoricPage(lastId)
 
             if page:
                 writer.write_table(rowsToTable(page, columns, schema))
+                lastId = page[-1]["cmplnt_num"]
             
             total += len(page)
-            lastId = page[-1]["cmplnt_num"]
-
-            print(
-                f"next id: {lastId}: {len(page)} rows, " 
-                f"completed in {time.time() - initialTime:.1f} seconds for total {total}",
-                flush=True
-            )
+            bar.update(len(page))
 
             if len(page) < PAGE_SIZE:
                 break 
-            
+    
+    if total != expected:
+        raise RuntimeError(f"Row count mismatch: expected {expected}, got {total}")
+
+    print(f"expected {expected}, downloaded {total}")
     return total
