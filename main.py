@@ -7,7 +7,7 @@ def getSpark():
 if __name__ == "__main__":
     sparkInstance = getSpark()
 
-    total = downloadAsParquet("complaints.parquet")
+    total = downloadAsParquet()
     print(f"Downloaded: {total} rows")
 
     sparkInstance.stop()

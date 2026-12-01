@@ -1,4 +1,6 @@
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime 
+from pathlib import Path
 from requests import Session 
 from requests.adapters import HTTPAdapter
 from urllib3.util import Retry
@@ -29,30 +31,67 @@ retries = Retry(
 
 httpSession.mount('https://', HTTPAdapter(max_retries=retries))
 
-PAGE_SIZE = 50000
-
 DATE_COLUMN = "cmplnt_fr_dt"
 START_INCLUSIVE = datetime(2022, 1, 1)
 END_EXCLUSIVE = datetime(2025, 1, 1)
 
-def fetchComplaintDataHistoricPage(lastId):
-    """ 
-    Does a fetch via GET for a single NYPD Complaint data page with limit (API docs said 1000 is default ceiling of limit) + the last id fetched + where string to filter via dates between January 2022 to December 2024
+OUT_DIR = Path("raw_complaints")
+OUT_DIR.mkdir(exist_ok=True)
+
+def monthRanges():
     """
+    Generate out the month ranges for data from January 2022 to December 2024
+    """
+    for year in (2022, 2023, 2024):
+        for month in range(1, 13):
+            start = datetime(year, month, 1)
+            end = datetime(year + (month == 12), month % 12 + 1, 1)
+            yield start, end
+
+
+def fetchMonth(start, end, bar, columns, schema, page_size):
+    """ 
+    Download one month, paging with $limit/$offset, and write it straight to its own
+    Parquet file. 
+    
+    Returns only the row count, so no rows pile up in memory.
+    """
+    
+    path = OUT_DIR / f"{start:%Y-%m}.parquet"
+
+    if path.exists():
+        n = pq.ParquetFile(path).metadata.num_rows
+        bar.update(n)
+        return start, n
 
     whereString = ( 
-        f"{DATE_COLUMN} >= '{START_INCLUSIVE.isoformat()}' "
-        f"AND {DATE_COLUMN} < '{END_EXCLUSIVE.isoformat()}' "
+        f"{DATE_COLUMN} >= '{start.isoformat()}' "
+        f"AND {DATE_COLUMN} < '{end.isoformat()}' "
     )
 
-    if lastId is not None:
-        whereString += f" AND cmplnt_num > '{lastId}'"
+    tmp = path.with_suffix(".tmp")
+    offset, n = 0, 0
 
-    params = {"$where": whereString, "$limit": PAGE_SIZE, "$order": "cmplnt_num"}
+    with pq.ParquetWriter(tmp, schema) as writer:
+        while True:
+            params = {"$where": whereString, "$order": ":id", "$limit": page_size, "$offset": offset}
+            response = httpSession.get(URL, params=params, timeout=90)
+            response.raise_for_status()
+            page = response.json()
 
-    response = httpSession.get(URL, params=params, timeout=90)
-    response.raise_for_status()
-    return response.json()
+            if page:
+                writer.write_table(rowsToTable(page, columns, schema))
+            
+            n += len(page)
+            bar.update(len(page))
+
+            if len(page) < page_size:
+                return start, rows
+            
+            offset += page_size
+
+    os.replace(tmp, path)
+    return start, n
 
 
 def clean(value):
@@ -68,11 +107,15 @@ def clean(value):
 
 def rowsToTable(rows, columns, schema):
     """ 
-    Takes in cleaned up JSON rows and column into a PyArrow Table object needed to make Parquet file
+    Takes in cleaned up JSON rows and column into a PyArrow Table object
     """
     
-    cleaned = [{c: clean(row.get(c)) for c in columns} for row in rows]
-    return pa.Table.from_pylist(cleaned, schema=schema)
+    arrays = [
+        pa.array([clean(r.get(c)) for r in rows], type=pa.string())
+        for c in columns
+    ]
+
+    return pa.Table.from_arrays(arrays, schema=schema)
 
 
 def getColumns():
@@ -95,28 +138,22 @@ def getExpectedCount():
     return int(httpRequestCount.json()[0]["count"])
 
 
-def downloadAsParquet(path="complaints.parquet"):
+def downloadIncidentReports(max_worker_threads=2, max_page_size=10000):
     columns = getColumns()
     schema = pa.schema([(c, pa.string()) for c in columns])
     expected = getExpectedCount()
-    lastId, total = None, 0
+    total, perMonth = 0, {}
 
-    with pq.ParquetWriter(path, schema) as writer, tqdm(total=expected, unit="rows", unit_scale=True) as bar:
-        while True:
-            page = fetchComplaintDataHistoricPage(lastId)
+    with tqdm(total=expected, unit="rows", unit_scale=True) as bar, ThreadPoolExecutor(max_workers=max_worker_threads) as pool:
+        futures = [pool.submit(fetchMonth, s, e, bar, columns, schema, max_page_size) for s, e in monthRanges()]
 
-            if page:
-                writer.write_table(rowsToTable(page, columns, schema))
-                lastId = page[-1]["cmplnt_num"]
-            
-            total += len(page)
-            bar.update(len(page))
-
-            if len(page) < PAGE_SIZE:
-                break 
-    
-    if total != expected:
-        raise RuntimeError(f"Row count mismatch: expected {expected}, got {total}")
+        for future in as_completed(futures):
+            start, n = future.result()
+            perMonth[f"{start:%Y-%m}"] = n
+            total += n
+            tqdm.write(f"{start:%Y-%m}: {n} rows")
 
     print(f"expected {expected}, downloaded {total}")
+    if total != expected:
+        raise RuntimeError(f"Row count mismatch: expected {expected}, got {total}")
     return total
