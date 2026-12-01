@@ -34,44 +34,25 @@ DATE_COLUMN = "cmplnt_fr_dt"
 START_INCLUSIVE = datetime(2022, 1, 1)
 END_EXCLUSIVE = datetime(2025, 1, 1)
 
-def fetchComplaintDataHistoricPage(nextRow):
+def fetchComplaintDataHistoricPage(lastId):
     """ 
-    Does a fetch via GET for a single NYPD Complaint data page with limit (API docs said 1000 is ceiling of limit) + nextRow after reading nextRow - 1 entries + order automatically via id + where for dates between Jan 2022 to December 2024
-
-    Exponential backoff up to three here if we get Too Many Requests or an HTTP 5XX Server Errors (could be transient failures?)
+    Does a fetch via GET for a single NYPD Complaint data page with limit (API docs said 1000 is ceiling of limit) + the last id fetched + where string to filter via dates between January 2022 to December 2024
     """
+
     whereString = ( 
         f"{DATE_COLUMN} >= '{START_INCLUSIVE.isoformat()}' "
         f"AND {DATE_COLUMN} < '{END_EXCLUSIVE.isoformat()}' "
     )
 
-    params = {"$where": whereString, "$limit": PAGE_SIZE, "$offset": nextRow, "$order": ":id"}
+    if lastId is not None:
+        whereString += f" AND cmplnt_num > '{lastId}'"
+
+    params = {"$where": whereString, "$limit": PAGE_SIZE, "$order": "cmplnt_num"}
 
     response = httpSession.get(URL, params=params, timeout=90)
     response.raise_for_status()
     return response.json()
 
-
-def fetchAllComplaintDataHistoricPage():
-    """ 
-    Fetches all complaint data historic pages until empty/short page comes back.
-    """
-
-    complaintDataHistoricAll = []
-    nextRow = 0 
-
-    while True:
-        complaintDataHistoricPage = fetchComplaintDataHistoricPage(nextRow)
-        complaintDataHistoricAll.extend(complaintDataHistoricPage)
-
-        print(f"On row: {nextRow}")
-
-        if len(complaintDataHistoricPage) < PAGE_SIZE:
-            break
-        
-        nextRow += PAGE_SIZE
-    
-    return complaintDataHistoricPage
 
 def clean(value):
     """ 
@@ -93,17 +74,39 @@ def rowsToTable(rows, columns, schema):
     return pa.Table.from_pylist(cleaned, schema=schema)
 
 
-def toParquet(rows, path="complaints.parquet", columns=None):
-    """ 
-    List of JSON row dicts and writes them to Parquet file 
-
-    If columns aren't supplied, then we build from every key that appears in row
+def getColumns():
     """
+    Field names from the dataset's metadata
+    """
+    r = httpSession.get(
+        "https://data.cityofnewyork.us/api/views/qgea-i56i/columns.json", timeout=60
+    )
+    r.raise_for_status()
+    return [c["fieldName"] for c in r.json() if not c["fieldName"].startswith(":")]
 
-    if columns is None: 
-        columns = list(dict.fromkeys(k for rows in rows for k in row))
-    
-    table = rowsToTable(rows, columns)
-    pq.write_table(table, path)
+def downloadAsParquet(path="complaints.parquet"):
+    columns = getColumns()
+    schema = pa.schema([(c, pa.string()) for c in columns])
+    lastId, total = None, 0
 
-    return path
+    with pq.ParquetWriter(path, schema) as writer:
+        while True:
+            initialTime = time.time()
+            page = fetchComplaintDataHistoricPage(lastId)
+
+            if page:
+                writer.write_table(rowsToTable(page, columns, schema))
+            
+            total += len(page)
+            lastId = page[-1]["cmplnt_num"]
+
+            print(
+                f"next id: {lastId}: {len(page)} rows, " 
+                f"completed in {time.time() - initialTime:.1f} seconds for total {total}",
+                flush=True
+            )
+
+            if len(page) < PAGE_SIZE:
+                break 
+            
+    return total

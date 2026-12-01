@@ -1,5 +1,5 @@
 from pyspark.sql import SparkSession
-from data import fetchAllComplaintDataHistoricPage
+from data import downloadAsParquet
 
 def getSpark(): 
     return SparkSession.builder.appName("GroupProject2").master("local[*]").getOrCreate()
@@ -7,9 +7,7 @@ def getSpark():
 if __name__ == "__main__":
     sparkInstance = getSpark()
 
-    data = fetchAllComplaintDataHistoricPage()
-
-    print(f"Fetched {len(data)} rows")
-    print(f"Wrote {toParquet(data)}")
+    total = downloadAsParquet("complaints.parquet")
+    print(f"Downloaded: {total} rows")
 
     sparkInstance.stop()
