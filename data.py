@@ -1,11 +1,13 @@
 from datetime import datetime 
+from requests import Session 
+from requests.adapters import HTTPAdapter
+from urllib3.util import Retry
 
 import json 
-import time 
-import requests
 import os
 import pyarrow as pa
 import pyarrow.parquet as pq
+import time 
 
 APP_TOKEN = os.getenv("NYC_OPEN_DATA_APP_TOKEN")
 
@@ -14,8 +16,15 @@ if not APP_TOKEN:
 
 URL = "https://data.cityofnewyork.us/resource/qgea-i56i.json"
 
-httpSession = requests.session()
+httpSession = Session()
 httpSession.headers.update({"X-App-Token": APP_TOKEN})
+
+retries = Retry(
+    total=3,
+    backoff_factor=0.1
+)
+
+httpSession.mount('https://', HTTPAdapter(max_retries=retries))
 
 PAGE_SIZE = 1000
 
@@ -63,6 +72,8 @@ def fetchAllComplaintDataHistoricPage():
     while True:
         complaintDataHistoricPage = fetchComplaintDataHistoricPage(nextRow)
         complaintDataHistoricAll.extend(complaintDataHistoricPage)
+
+        print(f"On row: {nextRow}")
 
         if len(complaintDataHistoricPage) < PAGE_SIZE:
             break
