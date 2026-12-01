@@ -20,15 +20,17 @@ httpSession = Session()
 httpSession.headers.update({"X-App-Token": APP_TOKEN})
 
 retries = Retry(
-    total=3,
-    backoff_factor=0.1
+    total=6,
+    backoff_factor=2,
+    status_forcelist=(429, 500, 502, 503, 504),
+    allowed_methods=("GET",),
 )
 
 httpSession.mount('https://', HTTPAdapter(max_retries=retries))
 
 PAGE_SIZE = 1000
 
-DATE_COLUMN = "CMPLNT_FR_DT"
+DATE_COLUMN = "cmplnt_fr_dt"
 START_INCLUSIVE = datetime(2022, 1, 1)
 END_EXCLUSIVE = datetime(2025, 1, 1)
 
@@ -36,29 +38,18 @@ def fetchComplaintDataHistoricPage(nextRow):
     """ 
     Does a fetch via GET for a single NYPD Complaint data page with limit (API docs said 1000 is ceiling of limit) + nextRow after reading nextRow - 1 entries + order automatically via id + where for dates between Jan 2022 to December 2024
 
-    Exponential backoff up to three here if we get Too Many Requests of an HTTP 5XX Server Errors (could be transient failures?)
+    Exponential backoff up to three here if we get Too Many Requests or an HTTP 5XX Server Errors (could be transient failures?)
     """
     whereString = ( 
         f"{DATE_COLUMN} >= '{START_INCLUSIVE.isoformat()}' "
         f"AND {DATE_COLUMN} < '{END_EXCLUSIVE.isoformat()}' "
     )
 
-    params = {"$limit": PAGE_SIZE, "$offset": nextRow, "$order": ":id"}
+    params = {"$where": whereString, "$limit": PAGE_SIZE, "$offset": nextRow, "$order": ":id"}
 
-    for attempt in range(3):
-        response = httpSession.get(URL, params=params, timeout=30)
-
-        if response.status_code == 200:
-            return response.json() 
-        
-        elif response.status_code in (429, 500, 502, 503, 504):
-            time.sleep(2 ** attempt)
-            continue 
-        
-        else:
-            response.raise_for_status()
-    
-    raise RuntimeError(f"Failed at next row count: {nextRow}")
+    response = httpSession.get(URL, params=params, timeout=90)
+    response.raise_for_status()
+    return response.json()
 
 
 def fetchAllComplaintDataHistoricPage():
