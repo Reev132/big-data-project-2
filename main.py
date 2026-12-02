@@ -14,11 +14,15 @@ if __name__ == "__main__":
     df = sparkInstance.read.parquet("raw_complaints/")
 
     cleanDf, log = startClean(df)
+    cleanDf = cleanDf.persist(StorageLevel.DISK_ONLY)
+    cleanDf.count()
+
     classifiedDf = addCategory(cleanDf)
     summary = buildNeighborhoodMonth(classifiedDf)
     summary.cache()
     summary.toPandas().to_parquet("neighbourhood_month.parquet", index=False)
 
     writeT1Summary(log, cleanDf)
-    
+
+    cleanDf.unpersist()
     sparkInstance.stop()
