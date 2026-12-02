@@ -31,3 +31,21 @@ def buildNeighborhoodMonth(dataFrame):
     )
 
     return totals.join(topThree, KEYS, "left").orderBy(*KEYS)
+
+def writeT1Summary(log, cleanedDf, path="t1_summary.txt"):
+    r = cleanedDf.agg(F.min("incident_ts").alias("lo"), F.max("incident_ts").alias("hi")).first()
+    neighborhoods = cleanedDf.select("precinct").distinct().count()
+
+    lines = [f"Rows started with: {log[0][1]:,}", ""]
+    for name, rowsAfter, removed in log[1:]:
+        lines.append(
+            f"{name}: before {rowsAfter + removed:,}, after {rowsAfter:,}, removed {removed:,}"
+        )
+    lines += [
+        "",
+        f"Number of neighbourhoods (police precincts): {neighborhoods}",
+        f"Date range: {r['lo']:%Y-%m-%d} to {r['hi']:%Y-%m-%d}",
+    ]
+
+    with open(path, "w") as f:
+        f.write("\n".join(lines) + "\n")
