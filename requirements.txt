@@ -1,2 +1,5 @@
 pyspark
 pandas<3
+pyarrow
+requests
+tqdm

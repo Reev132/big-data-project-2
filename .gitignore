@@ -223,3 +223,9 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# parquet files 
+*.parquet
+
+# tmp files 
+*.tmp
