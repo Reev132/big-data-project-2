@@ -1,0 +1,5 @@
+Models: openai/gpt-oss-120b (Groq), gemini-3.8-flash (Gemini)
+groq_no_data: spearman_rating=-0.097, spearman_estimate=-0.132, top5_overlap=0/5, median_pct_error=203.4%, skipped=0 [], invented=[]
+groq_with_data: spearman_rating=undefined (every rating = 3), spearman_estimate=1.0, top5_overlap=5/5, median_pct_error=0.0%, skipped=0 [], invented=[]
+gemini_no_data: spearman_rating=0.89, spearman_estimate=0.918, top5_overlap=3/5, median_pct_error=17.5%, skipped=0 [], invented=[]
+gemini_with_data: spearman_rating=0.978, spearman_estimate=1.0, top5_overlap=5/5, median_pct_error=0.0%, skipped=0 [], invented=[]

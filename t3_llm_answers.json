@@ -1,0 +1,1278 @@
+{
+  "groq_no_data": {
+    "raw": "{\n  \"neighbourhoods\": [\n    {\"name\": \"Precinct 1\", \"rating\": 5, \"est_per_month\": 2100},\n    {\"name\": \"Precinct 10\", \"rating\": 4, \"est_per_month\": 1400},\n    {\"name\": \"Precinct 100\", \"rating\": 4, \"est_per_month\": 1600},\n    {\"name\": \"Precinct 101\", \"rating\": 4, \"est_per_month\": 1550},\n    {\"name\": \"Precinct 102\", \"rating\": 4, \"est_per_month\": 1580},\n    {\"name\": \"Precinct 103\", \"rating\": 4, \"est_per_month\": 1620},\n    {\"name\": \"Precinct 104\", \"rating\": 4, \"est_per_month\": 1650},\n    {\"name\": \"Precinct 105\", \"rating\": 4, \"est_per_month\": 1680},\n    {\"name\": \"Precinct 106\", \"rating\": 4, \"est_per_month\": 1700},\n    {\"name\": \"Precinct 107\", \"rating\": 4, \"est_per_month\": 1720},\n    {\"name\": \"Precinct 108\", \"rating\": 4, \"est_per_month\": 1750},\n    {\"name\": \"Precinct 109\", \"rating\": 4, \"est_per_month\": 1780},\n    {\"name\": \"Precinct 110\", \"rating\": 4, \"est_per_month\": 1800},\n    {\"name\": \"Precinct 111\", \"rating\": 4, \"est_per_month\": 1820},\n    {\"name\": \"Precinct 112\", \"rating\": 4, \"est_per_month\": 1850},\n    {\"name\": \"Precinct 113\", \"rating\": 4, \"est_per_month\": 1880},\n    {\"name\": \"Precinct 114\", \"rating\": 4, \"est_per_month\": 1900},\n    {\"name\": \"Precinct 115\", \"rating\": 4, \"est_per_month\": 1920},\n    {\"name\": \"Precinct 116\", \"rating\": 4, \"est_per_month\": 1950},\n    {\"name\": \"Precinct 120\", \"rating\": 2, \"est_per_month\": 600},\n    {\"name\": \"Precinct 121\", \"rating\": 2, \"est_per_month\": 620},\n    {\"name\": \"Precinct 122\", \"rating\": 2, \"est_per_month\": 640},\n    {\"name\": \"Precinct 123\", \"rating\": 2, \"est_per_month\": 660},\n    {\"name\": \"Precinct 13\", \"rating\": 5, \"est_per_month\": 2150},\n    {\"name\": \"Precinct 14\", \"rating\": 5, \"est_per_month\": 2200},\n    {\"name\": \"Precinct 17\", \"rating\": 5, \"est_per_month\": 2250},\n    {\"name\": \"Precinct 18\", \"rating\": 5, \"est_per_month\": 2300},\n    {\"name\": \"Precinct 19\", \"rating\": 5, \"est_per_month\": 2350},\n    {\"name\": \"Precinct 20\", \"rating\": 5, \"est_per_month\": 2400},\n    {\"name\": \"Precinct 22\", \"rating\": 5, \"est_per_month\": 2100},\n    {\"name\": \"Precinct 23\", \"rating\": 5, \"est_per_month\": 2150},\n    {\"name\": \"Precinct 24\", \"rating\": 5, \"est_per_month\": 2200},\n    {\"name\": \"Precinct 25\", \"rating\": 5, \"est_per_month\": 2250},\n    {\"name\": \"Precinct 26\", \"rating\": 5, \"est_per_month\": 2300},\n    {\"name\": \"Precinct 28\", \"rating\": 5, \"est_per_month\": 2350},\n    {\"name\": \"Precinct 30\", \"rating\": 5, \"est_per_month\": 2400},\n    {\"name\": \"Precinct 32\", \"rating\": 5, \"est_per_month\": 2100},\n    {\"name\": \"Precinct 33\", \"rating\": 5, \"est_per_month\": 2150},\n    {\"name\": \"Precinct 34\", \"rating\": 5, \"est_per_month\": 2200},\n    {\"name\": \"Precinct 40\", \"rating\": 4, \"est_per_month\": 1500},\n    {\"name\": \"Precinct 41\", \"rating\": 4, \"est_per_month\": 1520},\n    {\"name\": \"Precinct 42\", \"rating\": 4, \"est_per_month\": 1540},\n    {\"name\": \"Precinct 43\", \"rating\": 4, \"est_per_month\": 1560},\n    {\"name\": \"Precinct 44\", \"rating\": 4, \"est_per_month\": 1580},\n    {\"name\": \"Precinct 45\", \"rating\": 4, \"est_per_month\": 1600},\n    {\"name\": \"Precinct 46\", \"rating\": 4, \"est_per_month\": 1620},\n    {\"name\": \"Precinct 47\", \"rating\": 4, \"est_per_month\": 1640},\n    {\"name\": \"Precinct 48\", \"rating\": 4, \"est_per_month\": 1660},\n    {\"name\": \"Precinct 49\", \"rating\": 4, \"est_per_month\": 1680},\n    {\"name\": \"Precinct 5\", \"rating\": 5, \"est_per_month\": 2100},\n    {\"name\": \"Precinct 50\", \"rating\": 4, \"est_per_month\": 1700},\n    {\"name\": \"Precinct 52\", \"rating\": 4, \"est_per_month\": 1720},\n    {\"name\": \"Precinct 6\", \"rating\": 5, \"est_per_month\": 2150},\n    {\"name\": \"Precinct 60\", \"rating\": 4, \"est_per_month\": 1500},\n    {\"name\": \"Precinct 61\", \"rating\": 4, \"est_per_month\": 1520},\n    {\"name\": \"Precinct 62\", \"rating\": 4, \"est_per_month\": 1540},\n    {\"name\": \"Precinct 63\", \"rating\": 4, \"est_per_month\": 1560},\n    {\"name\": \"Precinct 66\", \"rating\": 4, \"est_per_month\": 1580},\n    {\"name\": \"Precinct 67\", \"rating\": 4, \"est_per_month\": 1600},\n    {\"name\": \"Precinct 68\", \"rating\": 4, \"est_per_month\": 1620},\n    {\"name\": \"Precinct 69\", \"rating\": 4, \"est_per_month\": 1640},\n    {\"name\": \"Precinct 7\", \"rating\": 5, \"est_per_month\": 2200},\n    {\"name\": \"Precinct 70\", \"rating\": 4, \"est_per_month\": 1660},\n    {\"name\": \"Precinct 71\", \"rating\": 4, \"est_per_month\": 1680},\n    {\"name\": \"Precinct 72\", \"rating\": 4, \"est_per_month\": 1700},\n    {\"name\": \"Precinct 73\", \"rating\": 4, \"est_per_month\": 1720},\n    {\"name\": \"Precinct 75\", \"rating\": 4, \"est_per_month\": 1740},\n    {\"name\": \"Precinct 76\", \"rating\": 4, \"est_per_month\": 1760},\n    {\"name\": \"Precinct 77\", \"rating\": 4, \"est_per_month\": 1780},\n    {\"name\": \"Precinct 78\", \"rating\": 4, \"est_per_month\": 1800},\n    {\"name\": \"Precinct 79\", \"rating\": 4, \"est_per_month\": 1820},\n    {\"name\": \"Precinct 81\", \"rating\": 4, \"est_per_month\": 1840},\n    {\"name\": \"Precinct 83\", \"rating\": 4, \"est_per_month\": 1860},\n    {\"name\": \"Precinct 84\", \"rating\": 4, \"est_per_month\": 1880},\n    {\"name\": \"Precinct 88\", \"rating\": 4, \"est_per_month\": 1900},\n    {\"name\": \"Precinct 9\", \"rating\": 5, \"est_per_month\": 2250},\n    {\"name\": \"Precinct 90\", \"rating\": 3, \"est_per_month\": 1100},\n    {\"name\": \"Precinct 94\", \"rating\": 3, \"est_per_month\": 1150}\n  ]\n}",
+    "parsed": {
+      "Precinct 1": {
+        "rating": 5,
+        "est": 2100.0
+      },
+      "Precinct 10": {
+        "rating": 4,
+        "est": 1400.0
+      },
+      "Precinct 100": {
+        "rating": 4,
+        "est": 1600.0
+      },
+      "Precinct 101": {
+        "rating": 4,
+        "est": 1550.0
+      },
+      "Precinct 102": {
+        "rating": 4,
+        "est": 1580.0
+      },
+      "Precinct 103": {
+        "rating": 4,
+        "est": 1620.0
+      },
+      "Precinct 104": {
+        "rating": 4,
+        "est": 1650.0
+      },
+      "Precinct 105": {
+        "rating": 4,
+        "est": 1680.0
+      },
+      "Precinct 106": {
+        "rating": 4,
+        "est": 1700.0
+      },
+      "Precinct 107": {
+        "rating": 4,
+        "est": 1720.0
+      },
+      "Precinct 108": {
+        "rating": 4,
+        "est": 1750.0
+      },
+      "Precinct 109": {
+        "rating": 4,
+        "est": 1780.0
+      },
+      "Precinct 110": {
+        "rating": 4,
+        "est": 1800.0
+      },
+      "Precinct 111": {
+        "rating": 4,
+        "est": 1820.0
+      },
+      "Precinct 112": {
+        "rating": 4,
+        "est": 1850.0
+      },
+      "Precinct 113": {
+        "rating": 4,
+        "est": 1880.0
+      },
+      "Precinct 114": {
+        "rating": 4,
+        "est": 1900.0
+      },
+      "Precinct 115": {
+        "rating": 4,
+        "est": 1920.0
+      },
+      "Precinct 116": {
+        "rating": 4,
+        "est": 1950.0
+      },
+      "Precinct 120": {
+        "rating": 2,
+        "est": 600.0
+      },
+      "Precinct 121": {
+        "rating": 2,
+        "est": 620.0
+      },
+      "Precinct 122": {
+        "rating": 2,
+        "est": 640.0
+      },
+      "Precinct 123": {
+        "rating": 2,
+        "est": 660.0
+      },
+      "Precinct 13": {
+        "rating": 5,
+        "est": 2150.0
+      },
+      "Precinct 14": {
+        "rating": 5,
+        "est": 2200.0
+      },
+      "Precinct 17": {
+        "rating": 5,
+        "est": 2250.0
+      },
+      "Precinct 18": {
+        "rating": 5,
+        "est": 2300.0
+      },
+      "Precinct 19": {
+        "rating": 5,
+        "est": 2350.0
+      },
+      "Precinct 20": {
+        "rating": 5,
+        "est": 2400.0
+      },
+      "Precinct 22": {
+        "rating": 5,
+        "est": 2100.0
+      },
+      "Precinct 23": {
+        "rating": 5,
+        "est": 2150.0
+      },
+      "Precinct 24": {
+        "rating": 5,
+        "est": 2200.0
+      },
+      "Precinct 25": {
+        "rating": 5,
+        "est": 2250.0
+      },
+      "Precinct 26": {
+        "rating": 5,
+        "est": 2300.0
+      },
+      "Precinct 28": {
+        "rating": 5,
+        "est": 2350.0
+      },
+      "Precinct 30": {
+        "rating": 5,
+        "est": 2400.0
+      },
+      "Precinct 32": {
+        "rating": 5,
+        "est": 2100.0
+      },
+      "Precinct 33": {
+        "rating": 5,
+        "est": 2150.0
+      },
+      "Precinct 34": {
+        "rating": 5,
+        "est": 2200.0
+      },
+      "Precinct 40": {
+        "rating": 4,
+        "est": 1500.0
+      },
+      "Precinct 41": {
+        "rating": 4,
+        "est": 1520.0
+      },
+      "Precinct 42": {
+        "rating": 4,
+        "est": 1540.0
+      },
+      "Precinct 43": {
+        "rating": 4,
+        "est": 1560.0
+      },
+      "Precinct 44": {
+        "rating": 4,
+        "est": 1580.0
+      },
+      "Precinct 45": {
+        "rating": 4,
+        "est": 1600.0
+      },
+      "Precinct 46": {
+        "rating": 4,
+        "est": 1620.0
+      },
+      "Precinct 47": {
+        "rating": 4,
+        "est": 1640.0
+      },
+      "Precinct 48": {
+        "rating": 4,
+        "est": 1660.0
+      },
+      "Precinct 49": {
+        "rating": 4,
+        "est": 1680.0
+      },
+      "Precinct 5": {
+        "rating": 5,
+        "est": 2100.0
+      },
+      "Precinct 50": {
+        "rating": 4,
+        "est": 1700.0
+      },
+      "Precinct 52": {
+        "rating": 4,
+        "est": 1720.0
+      },
+      "Precinct 6": {
+        "rating": 5,
+        "est": 2150.0
+      },
+      "Precinct 60": {
+        "rating": 4,
+        "est": 1500.0
+      },
+      "Precinct 61": {
+        "rating": 4,
+        "est": 1520.0
+      },
+      "Precinct 62": {
+        "rating": 4,
+        "est": 1540.0
+      },
+      "Precinct 63": {
+        "rating": 4,
+        "est": 1560.0
+      },
+      "Precinct 66": {
+        "rating": 4,
+        "est": 1580.0
+      },
+      "Precinct 67": {
+        "rating": 4,
+        "est": 1600.0
+      },
+      "Precinct 68": {
+        "rating": 4,
+        "est": 1620.0
+      },
+      "Precinct 69": {
+        "rating": 4,
+        "est": 1640.0
+      },
+      "Precinct 7": {
+        "rating": 5,
+        "est": 2200.0
+      },
+      "Precinct 70": {
+        "rating": 4,
+        "est": 1660.0
+      },
+      "Precinct 71": {
+        "rating": 4,
+        "est": 1680.0
+      },
+      "Precinct 72": {
+        "rating": 4,
+        "est": 1700.0
+      },
+      "Precinct 73": {
+        "rating": 4,
+        "est": 1720.0
+      },
+      "Precinct 75": {
+        "rating": 4,
+        "est": 1740.0
+      },
+      "Precinct 76": {
+        "rating": 4,
+        "est": 1760.0
+      },
+      "Precinct 77": {
+        "rating": 4,
+        "est": 1780.0
+      },
+      "Precinct 78": {
+        "rating": 4,
+        "est": 1800.0
+      },
+      "Precinct 79": {
+        "rating": 4,
+        "est": 1820.0
+      },
+      "Precinct 81": {
+        "rating": 4,
+        "est": 1840.0
+      },
+      "Precinct 83": {
+        "rating": 4,
+        "est": 1860.0
+      },
+      "Precinct 84": {
+        "rating": 4,
+        "est": 1880.0
+      },
+      "Precinct 88": {
+        "rating": 4,
+        "est": 1900.0
+      },
+      "Precinct 9": {
+        "rating": 5,
+        "est": 2250.0
+      },
+      "Precinct 90": {
+        "rating": 3,
+        "est": 1100.0
+      },
+      "Precinct 94": {
+        "rating": 3,
+        "est": 1150.0
+      }
+    },
+    "skipped": [],
+    "invented": []
+  },
+  "groq_with_data": {
+    "raw": "{\"neighbourhoods\":[{\"name\":\"Precinct 1\",\"rating\":3,\"est_per_month\":734.0},{\"name\":\"Precinct 10\",\"rating\":3,\"est_per_month\":371.2},{\"name\":\"Precinct 100\",\"rating\":3,\"est_per_month\":234.8},{\"name\":\"Precinct 101\",\"rating\":3,\"est_per_month\":384.8},{\"name\":\"Precinct 102\",\"rating\":3,\"est_per_month\":567.0},{\"name\":\"Precinct 103\",\"rating\":3,\"est_per_month\":919.5},{\"name\":\"Precinct 104\",\"rating\":3,\"est_per_month\":564.6},{\"name\":\"Precinct 105\",\"rating\":3,\"est_per_month\":738.8},{\"name\":\"Precinct 106\",\"rating\":3,\"est_per_month\":579.9},{\"name\":\"Precinct 107\",\"rating\":3,\"est_per_month\":563.3},{\"name\":\"Precinct 108\",\"rating\":3,\"est_per_month\":598.3},{\"name\":\"Precinct 109\",\"rating\":3,\"est_per_month\":929.5},{\"name\":\"Precinct 110\",\"rating\":3,\"est_per_month\":880.8},{\"name\":\"Precinct 111\",\"rating\":3,\"est_per_month\":314.9},{\"name\":\"Precinct 112\",\"rating\":3,\"est_per_month\":390.4},{\"name\":\"Precinct 113\",\"rating\":3,\"est_per_month\":690.7},{\"name\":\"Precinct 114\",\"rating\":3,\"est_per_month\":941.3},{\"name\":\"Precinct 115\",\"rating\":3,\"est_per_month\":819.2},{\"name\":\"Precinct 116\",\"rating\":3,\"est_per_month\":9.0},{\"name\":\"Precinct 120\",\"rating\":3,\"est_per_month\":751.4},{\"name\":\"Precinct 121\",\"rating\":3,\"est_per_month\":562.2},{\"name\":\"Precinct 122\",\"rating\":3,\"est_per_month\":442.1},{\"name\":\"Precinct 123\",\"rating\":3,\"est_per_month\":237.7},{\"name\":\"Precinct 13\",\"rating\":3,\"est_per_month\":633.3},{\"name\":\"Precinct 14\",\"rating\":3,\"est_per_month\":1198.9},{\"name\":\"Precinct 17\",\"rating\":3,\"est_per_month\":308.4},{\"name\":\"Precinct 18\",\"rating\":3,\"est_per_month\":795.9},{\"name\":\"Precinct 19\",\"rating\":3,\"est_per_month\":734.1},{\"name\":\"Precinct 20\",\"rating\":3,\"est_per_month\":345.2},{\"name\":\"Precinct 22\",\"rating\":3,\"est_per_month\":26.9},{\"name\":\"Precinct 23\",\"rating\":3,\"est_per_month\":547.9},{\"name\":\"Precinct 24\",\"rating\":3,\"est_per_month\":406.4},{\"name\":\"Precinct 25\",\"rating\":3,\"est_per_month\":643.0},{\"name\":\"Precinct 26\",\"rating\":3,\"est_per_month\":263.9},{\"name\":\"Precinct 28\",\"rating\":3,\"est_per_month\":444.3},{\"name\":\"Precinct 30\",\"rating\":3,\"est_per_month\":376.9},{\"name\":\"Precinct 32\",\"rating\":3,\"est_per_month\":560.5},{\"name\":\"Precinct 33\",\"rating\":3,\"est_per_month\":399.9},{\"name\":\"Precinct 34\",\"rating\":3,\"est_per_month\":575.2},{\"name\":\"Precinct 40\",\"rating\":3,\"est_per_month\":1139.9},{\"name\":\"Precinct 41\",\"rating\":3,\"est_per_month\":596.5},{\"name\":\"Precinct 42\",\"rating\":3,\"est_per_month\":827.3},{\"name\":\"Precinct 43\",\"rating\":3,\"est_per_month\":1057.8},{\"name\":\"Precinct 44\",\"rating\":3,\"est_per_month\":1127.5},{\"name\":\"Precinct 45\",\"rating\":3,\"est_per_month\":573.9},{\"name\":\"Precinct 46\",\"rating\":3,\"est_per_month\":893.7},{\"name\":\"Precinct 47\",\"rating\":3,\"est_per_month\":956.3},{\"name\":\"Precinct 48\",\"rating\":3,\"est_per_month\":763.3},{\"name\":\"Precinct 49\",\"rating\":3,\"est_per_month\":635.6},{\"name\":\"Precinct 5\",\"rating\":3,\"est_per_month\":415.3},{\"name\":\"Precinct 50\",\"rating\":3,\"est_per_month\":477.3},{\"name\":\"Precinct 52\",\"rating\":3,\"est_per_month\":863.0},{\"name\":\"Precinct 6\",\"rating\":3,\"est_per_month\":528.5},{\"name\":\"Precinct 60\",\"rating\":3,\"est_per_month\":563.6},{\"name\":\"Precinct 61\",\"rating\":3,\"est_per_month\":517.2},{\"name\":\"Precinct 62\",\"rating\":3,\"est_per_month\":575.8},{\"name\":\"Precinct 63\",\"rating\":3,\"est_per_month\":453.7},{\"name\":\"Precinct 66\",\"rating\":3,\"est_per_month\":409.3},{\"name\":\"Precinct 67\",\"rating\":3,\"est_per_month\":866.3},{\"name\":\"Precinct 68\",\"rating\":3,\"est_per_month\":436.2},{\"name\":\"Precinct 69\",\"rating\":3,\"est_per_month\":376.2},{\"name\":\"Precinct 7\",\"rating\":3,\"est_per_month\":467.3},{\"name\":\"Precinct 70\",\"rating\":3,\"est_per_month\":611.6},{\"name\":\"Precinct 71\",\"rating\":3,\"est_per_month\":526.4},{\"name\":\"Precinct 72\",\"rating\":3,\"est_per_month\":498.7},{\"name\":\"Precinct 73\",\"rating\":3,\"est_per_month\":870.3},{\"name\":\"Precinct 75\",\"rating\":3,\"est_per_month\":1439.7},{\"name\":\"Precinct 76\",\"rating\":3,\"est_per_month\":226.1},{\"name\":\"Precinct 77\",\"rating\":3,\"est_per_month\":510.1},{\"name\":\"Precinct 78\",\"rating\":3,\"est_per_month\":380.2},{\"name\":\"Precinct 79\",\"rating\":3,\"est_per_month\":667.4},{\"name\":\"Precinct 81\",\"rating\":3,\"est_per_month\":429.6},{\"name\":\"Precinct 83\",\"rating\":3,\"est_per_month\":617.2},{\"name\":\"Precinct 84\",\"rating\":3,\"est_per_month\":536.8},{\"name\":\"Precinct 88\",\"rating\":3,\"est_per_month\":348.7},{\"name\":\"Precinct 9\",\"rating\":3,\"est_per_month\":499.3},{\"name\":\"Precinct 90\",\"rating\":3,\"est_per_month\":542.3},{\"name\":\"Precinct 94\",\"rating\":3,\"est_per_month\":367.5}]}",
+    "parsed": {
+      "Precinct 1": {
+        "rating": 3,
+        "est": 734.0
+      },
+      "Precinct 10": {
+        "rating": 3,
+        "est": 371.2
+      },
+      "Precinct 100": {
+        "rating": 3,
+        "est": 234.8
+      },
+      "Precinct 101": {
+        "rating": 3,
+        "est": 384.8
+      },
+      "Precinct 102": {
+        "rating": 3,
+        "est": 567.0
+      },
+      "Precinct 103": {
+        "rating": 3,
+        "est": 919.5
+      },
+      "Precinct 104": {
+        "rating": 3,
+        "est": 564.6
+      },
+      "Precinct 105": {
+        "rating": 3,
+        "est": 738.8
+      },
+      "Precinct 106": {
+        "rating": 3,
+        "est": 579.9
+      },
+      "Precinct 107": {
+        "rating": 3,
+        "est": 563.3
+      },
+      "Precinct 108": {
+        "rating": 3,
+        "est": 598.3
+      },
+      "Precinct 109": {
+        "rating": 3,
+        "est": 929.5
+      },
+      "Precinct 110": {
+        "rating": 3,
+        "est": 880.8
+      },
+      "Precinct 111": {
+        "rating": 3,
+        "est": 314.9
+      },
+      "Precinct 112": {
+        "rating": 3,
+        "est": 390.4
+      },
+      "Precinct 113": {
+        "rating": 3,
+        "est": 690.7
+      },
+      "Precinct 114": {
+        "rating": 3,
+        "est": 941.3
+      },
+      "Precinct 115": {
+        "rating": 3,
+        "est": 819.2
+      },
+      "Precinct 116": {
+        "rating": 3,
+        "est": 9.0
+      },
+      "Precinct 120": {
+        "rating": 3,
+        "est": 751.4
+      },
+      "Precinct 121": {
+        "rating": 3,
+        "est": 562.2
+      },
+      "Precinct 122": {
+        "rating": 3,
+        "est": 442.1
+      },
+      "Precinct 123": {
+        "rating": 3,
+        "est": 237.7
+      },
+      "Precinct 13": {
+        "rating": 3,
+        "est": 633.3
+      },
+      "Precinct 14": {
+        "rating": 3,
+        "est": 1198.9
+      },
+      "Precinct 17": {
+        "rating": 3,
+        "est": 308.4
+      },
+      "Precinct 18": {
+        "rating": 3,
+        "est": 795.9
+      },
+      "Precinct 19": {
+        "rating": 3,
+        "est": 734.1
+      },
+      "Precinct 20": {
+        "rating": 3,
+        "est": 345.2
+      },
+      "Precinct 22": {
+        "rating": 3,
+        "est": 26.9
+      },
+      "Precinct 23": {
+        "rating": 3,
+        "est": 547.9
+      },
+      "Precinct 24": {
+        "rating": 3,
+        "est": 406.4
+      },
+      "Precinct 25": {
+        "rating": 3,
+        "est": 643.0
+      },
+      "Precinct 26": {
+        "rating": 3,
+        "est": 263.9
+      },
+      "Precinct 28": {
+        "rating": 3,
+        "est": 444.3
+      },
+      "Precinct 30": {
+        "rating": 3,
+        "est": 376.9
+      },
+      "Precinct 32": {
+        "rating": 3,
+        "est": 560.5
+      },
+      "Precinct 33": {
+        "rating": 3,
+        "est": 399.9
+      },
+      "Precinct 34": {
+        "rating": 3,
+        "est": 575.2
+      },
+      "Precinct 40": {
+        "rating": 3,
+        "est": 1139.9
+      },
+      "Precinct 41": {
+        "rating": 3,
+        "est": 596.5
+      },
+      "Precinct 42": {
+        "rating": 3,
+        "est": 827.3
+      },
+      "Precinct 43": {
+        "rating": 3,
+        "est": 1057.8
+      },
+      "Precinct 44": {
+        "rating": 3,
+        "est": 1127.5
+      },
+      "Precinct 45": {
+        "rating": 3,
+        "est": 573.9
+      },
+      "Precinct 46": {
+        "rating": 3,
+        "est": 893.7
+      },
+      "Precinct 47": {
+        "rating": 3,
+        "est": 956.3
+      },
+      "Precinct 48": {
+        "rating": 3,
+        "est": 763.3
+      },
+      "Precinct 49": {
+        "rating": 3,
+        "est": 635.6
+      },
+      "Precinct 5": {
+        "rating": 3,
+        "est": 415.3
+      },
+      "Precinct 50": {
+        "rating": 3,
+        "est": 477.3
+      },
+      "Precinct 52": {
+        "rating": 3,
+        "est": 863.0
+      },
+      "Precinct 6": {
+        "rating": 3,
+        "est": 528.5
+      },
+      "Precinct 60": {
+        "rating": 3,
+        "est": 563.6
+      },
+      "Precinct 61": {
+        "rating": 3,
+        "est": 517.2
+      },
+      "Precinct 62": {
+        "rating": 3,
+        "est": 575.8
+      },
+      "Precinct 63": {
+        "rating": 3,
+        "est": 453.7
+      },
+      "Precinct 66": {
+        "rating": 3,
+        "est": 409.3
+      },
+      "Precinct 67": {
+        "rating": 3,
+        "est": 866.3
+      },
+      "Precinct 68": {
+        "rating": 3,
+        "est": 436.2
+      },
+      "Precinct 69": {
+        "rating": 3,
+        "est": 376.2
+      },
+      "Precinct 7": {
+        "rating": 3,
+        "est": 467.3
+      },
+      "Precinct 70": {
+        "rating": 3,
+        "est": 611.6
+      },
+      "Precinct 71": {
+        "rating": 3,
+        "est": 526.4
+      },
+      "Precinct 72": {
+        "rating": 3,
+        "est": 498.7
+      },
+      "Precinct 73": {
+        "rating": 3,
+        "est": 870.3
+      },
+      "Precinct 75": {
+        "rating": 3,
+        "est": 1439.7
+      },
+      "Precinct 76": {
+        "rating": 3,
+        "est": 226.1
+      },
+      "Precinct 77": {
+        "rating": 3,
+        "est": 510.1
+      },
+      "Precinct 78": {
+        "rating": 3,
+        "est": 380.2
+      },
+      "Precinct 79": {
+        "rating": 3,
+        "est": 667.4
+      },
+      "Precinct 81": {
+        "rating": 3,
+        "est": 429.6
+      },
+      "Precinct 83": {
+        "rating": 3,
+        "est": 617.2
+      },
+      "Precinct 84": {
+        "rating": 3,
+        "est": 536.8
+      },
+      "Precinct 88": {
+        "rating": 3,
+        "est": 348.7
+      },
+      "Precinct 9": {
+        "rating": 3,
+        "est": 499.3
+      },
+      "Precinct 90": {
+        "rating": 3,
+        "est": 542.3
+      },
+      "Precinct 94": {
+        "rating": 3,
+        "est": 367.5
+      }
+    },
+    "skipped": [],
+    "invented": []
+  },
+  "gemini_no_data": {
+    "raw": "```json\n{\n  \"neighbourhoods\": [\n    {\"name\": \"Precinct 1\", \"rating\": 3, \"est_per_month\": 480},\n    {\"name\": \"Precinct 10\", \"rating\": 2, \"est_per_month\": 350},\n    {\"name\": \"Precinct 100\", \"rating\": 1, \"est_per_month\": 160},\n    {\"name\": \"Precinct 101\", \"rating\": 3, \"est_per_month\": 410},\n    {\"name\": \"Precinct 102\", \"rating\": 3, \"est_per_month\": 520},\n    {\"name\": \"Precinct 103\", \"rating\": 4, \"est_per_month\": 680},\n    {\"name\": \"Precinct 104\", \"rating\": 3, \"est_per_month\": 490},\n    {\"name\": \"Precinct 105\", \"rating\": 4, \"est_per_month\": 610},\n    {\"name\": \"Precinct 106\", \"rating\": 3, \"est_per_month\": 450},\n    {\"name\": \"Precinct 107\", \"rating\": 3, \"est_per_month\": 430},\n    {\"name\": \"Precinct 108\", \"rating\": 3, \"est_per_month\": 470},\n    {\"name\": \"Precinct 109\", \"rating\": 4, \"est_per_month\": 710},\n    {\"name\": \"Precinct 110\", \"rating\": 4, \"est_per_month\": 690},\n    {\"name\": \"Precinct 111\", \"rating\": 1, \"est_per_month\": 230},\n    {\"name\": \"Precinct 112\", \"rating\": 2, \"est_per_month\": 270},\n    {\"name\": \"Precinct 113\", \"rating\": 4, \"est_per_month\": 630},\n    {\"name\": \"Precinct 114\", \"rating\": 4, \"est_per_month\": 670},\n    {\"name\": \"Precinct 115\", \"rating\": 4, \"est_per_month\": 650},\n    {\"name\": \"Precinct 116\", \"rating\": 1, \"est_per_month\": 120},\n    {\"name\": \"Precinct 120\", \"rating\": 4, \"est_per_month\": 590},\n    {\"name\": \"Precinct 121\", \"rating\": 3, \"est_per_month\": 460},\n    {\"name\": \"Precinct 122\", \"rating\": 2, \"est_per_month\": 340},\n    {\"name\": \"Precinct 123\", \"rating\": 1, \"est_per_month\": 150},\n    {\"name\": \"Precinct 13\", \"rating\": 3, \"est_per_month\": 510},\n    {\"name\": \"Precinct 14\", \"rating\": 5, \"est_per_month\": 850},\n    {\"name\": \"Precinct 17\", \"rating\": 2, \"est_per_month\": 360},\n    {\"name\": \"Precinct 18\", \"rating\": 4, \"est_per_month\": 670},\n    {\"name\": \"Precinct 19\", \"rating\": 3, \"est_per_month\": 530},\n    {\"name\": \"Precinct 20\", \"rating\": 2, \"est_per_month\": 320},\n    {\"name\": \"Precinct 22\", \"rating\": 1, \"est_per_month\": 80},\n    {\"name\": \"Precinct 23\", \"rating\": 3, \"est_per_month\": 470},\n    {\"name\": \"Precinct 24\", \"rating\": 2, \"est_per_month\": 340},\n    {\"name\": \"Precinct 25\", \"rating\": 4, \"est_per_month\": 580},\n    {\"name\": \"Precinct 26\", \"rating\": 2, \"est_per_month\": 280},\n    {\"name\": \"Precinct 28\", \"rating\": 3, \"est_per_month\": 460},\n    {\"name\": \"Precinct 30\", \"rating\": 3, \"est_per_month\": 420},\n    {\"name\": \"Precinct 32\", \"rating\": 4, \"est_per_month\": 620},\n    {\"name\": \"Precinct 33\", \"rating\": 3, \"est_per_month\": 440},\n    {\"name\": \"Precinct 34\", \"rating\": 3, \"est_per_month\": 480},\n    {\"name\": \"Precinct 40\", \"rating\": 5, \"est_per_month\": 890},\n    {\"name\": \"Precinct 41\", \"rating\": 4, \"est_per_month\": 640},\n    {\"name\": \"Precinct 42\", \"rating\": 4, \"est_per_month\": 660},\n    {\"name\": \"Precinct 43\", \"rating\": 5, \"est_per_month\": 810},\n    {\"name\": \"Precinct 44\", \"rating\": 5, \"est_per_month\": 920},\n    {\"name\": \"Precinct 45\", \"rating\": 3, \"est_per_month\": 450},\n    {\"name\": \"Precinct 46\", \"rating\": 5, \"est_per_month\": 860},\n    {\"name\": \"Precinct 47\", \"rating\": 5, \"est_per_month\": 870},\n    {\"name\": \"Precinct 48\", \"rating\": 4, \"est_per_month\": 680},\n    {\"name\": \"Precinct 49\", \"rating\": 3, \"est_per_month\": 490},\n    {\"name\": \"Precinct 5\", \"rating\": 2, \"est_per_month\": 320},\n    {\"name\": \"Precinct 50\", \"rating\": 2, \"est_per_month\": 290},\n    {\"name\": \"Precinct 52\", \"rating\": 5, \"est_per_month\": 880},\n    {\"name\": \"Precinct 6\", \"rating\": 3, \"est_per_month\": 410},\n    {\"name\": \"Precinct 60\", \"rating\": 3, \"est_per_month\": 440},\n    {\"name\": \"Precinct 61\", \"rating\": 3, \"est_per_month\": 430},\n    {\"name\": \"Precinct 62\", \"rating\": 3, \"est_per_month\": 420},\n    {\"name\": \"Precinct 63\", \"rating\": 3, \"est_per_month\": 400},\n    {\"name\": \"Precinct 66\", \"rating\": 2, \"est_per_month\": 310},\n    {\"name\": \"Precinct 67\", \"rating\": 4, \"est_per_month\": 720},\n    {\"name\": \"Precinct 68\", \"rating\": 2, \"est_per_month\": 330},\n    {\"name\": \"Precinct 69\", \"rating\": 3, \"est_per_month\": 470},\n    {\"name\": \"Precinct 7\", \"rating\": 2, \"est_per_month\": 310},\n    {\"name\": \"Precinct 70\", \"rating\": 4, \"est_per_month\": 650},\n    {\"name\": \"Precinct 71\", \"rating\": 4, \"est_per_month\": 590},\n    {\"name\": \"Precinct 72\", \"rating\": 3, \"est_per_month\": 460},\n    {\"name\": \"Precinct 73\", \"rating\": 5, \"est_per_month\": 780},\n    {\"name\": \"Precinct 75\", \"rating\": 5, \"est_per_month\": 950},\n    {\"name\": \"Precinct 76\", \"rating\": 2, \"est_per_month\": 210},\n    {\"name\": \"Precinct 77\", \"rating\": 3, \"est_per_month\": 510},\n    {\"name\": \"Precinct 78\", \"rating\": 2, \"est_per_month\": 280},\n    {\"name\": \"Precinct 79\", \"rating\": 4, \"est_per_month\": 640},\n    {\"name\": \"Precinct 81\", \"rating\": 3, \"est_per_month\": 490},\n    {\"name\": \"Precinct 83\", \"rating\": 4, \"est_per_month\": 630},\n    {\"name\": \"Precinct 84\", \"rating\": 3, \"est_per_month\": 480},\n    {\"name\": \"Precinct 88\", \"rating\": 3, \"est_per_month\": 410},\n    {\"name\": \"Precinct 9\", \"rating\": 3, \"est_per_month\": 430},\n    {\"name\": \"Precinct 90\", \"rating\": 3, \"est_per_month\": 510},\n    {\"name\": \"Precinct 94\", \"rating\": 2, \"est_per_month\": 320}\n  ]\n}\n```",
+    "parsed": {
+      "Precinct 1": {
+        "rating": 3,
+        "est": 480.0
+      },
+      "Precinct 10": {
+        "rating": 2,
+        "est": 350.0
+      },
+      "Precinct 100": {
+        "rating": 1,
+        "est": 160.0
+      },
+      "Precinct 101": {
+        "rating": 3,
+        "est": 410.0
+      },
+      "Precinct 102": {
+        "rating": 3,
+        "est": 520.0
+      },
+      "Precinct 103": {
+        "rating": 4,
+        "est": 680.0
+      },
+      "Precinct 104": {
+        "rating": 3,
+        "est": 490.0
+      },
+      "Precinct 105": {
+        "rating": 4,
+        "est": 610.0
+      },
+      "Precinct 106": {
+        "rating": 3,
+        "est": 450.0
+      },
+      "Precinct 107": {
+        "rating": 3,
+        "est": 430.0
+      },
+      "Precinct 108": {
+        "rating": 3,
+        "est": 470.0
+      },
+      "Precinct 109": {
+        "rating": 4,
+        "est": 710.0
+      },
+      "Precinct 110": {
+        "rating": 4,
+        "est": 690.0
+      },
+      "Precinct 111": {
+        "rating": 1,
+        "est": 230.0
+      },
+      "Precinct 112": {
+        "rating": 2,
+        "est": 270.0
+      },
+      "Precinct 113": {
+        "rating": 4,
+        "est": 630.0
+      },
+      "Precinct 114": {
+        "rating": 4,
+        "est": 670.0
+      },
+      "Precinct 115": {
+        "rating": 4,
+        "est": 650.0
+      },
+      "Precinct 116": {
+        "rating": 1,
+        "est": 120.0
+      },
+      "Precinct 120": {
+        "rating": 4,
+        "est": 590.0
+      },
+      "Precinct 121": {
+        "rating": 3,
+        "est": 460.0
+      },
+      "Precinct 122": {
+        "rating": 2,
+        "est": 340.0
+      },
+      "Precinct 123": {
+        "rating": 1,
+        "est": 150.0
+      },
+      "Precinct 13": {
+        "rating": 3,
+        "est": 510.0
+      },
+      "Precinct 14": {
+        "rating": 5,
+        "est": 850.0
+      },
+      "Precinct 17": {
+        "rating": 2,
+        "est": 360.0
+      },
+      "Precinct 18": {
+        "rating": 4,
+        "est": 670.0
+      },
+      "Precinct 19": {
+        "rating": 3,
+        "est": 530.0
+      },
+      "Precinct 20": {
+        "rating": 2,
+        "est": 320.0
+      },
+      "Precinct 22": {
+        "rating": 1,
+        "est": 80.0
+      },
+      "Precinct 23": {
+        "rating": 3,
+        "est": 470.0
+      },
+      "Precinct 24": {
+        "rating": 2,
+        "est": 340.0
+      },
+      "Precinct 25": {
+        "rating": 4,
+        "est": 580.0
+      },
+      "Precinct 26": {
+        "rating": 2,
+        "est": 280.0
+      },
+      "Precinct 28": {
+        "rating": 3,
+        "est": 460.0
+      },
+      "Precinct 30": {
+        "rating": 3,
+        "est": 420.0
+      },
+      "Precinct 32": {
+        "rating": 4,
+        "est": 620.0
+      },
+      "Precinct 33": {
+        "rating": 3,
+        "est": 440.0
+      },
+      "Precinct 34": {
+        "rating": 3,
+        "est": 480.0
+      },
+      "Precinct 40": {
+        "rating": 5,
+        "est": 890.0
+      },
+      "Precinct 41": {
+        "rating": 4,
+        "est": 640.0
+      },
+      "Precinct 42": {
+        "rating": 4,
+        "est": 660.0
+      },
+      "Precinct 43": {
+        "rating": 5,
+        "est": 810.0
+      },
+      "Precinct 44": {
+        "rating": 5,
+        "est": 920.0
+      },
+      "Precinct 45": {
+        "rating": 3,
+        "est": 450.0
+      },
+      "Precinct 46": {
+        "rating": 5,
+        "est": 860.0
+      },
+      "Precinct 47": {
+        "rating": 5,
+        "est": 870.0
+      },
+      "Precinct 48": {
+        "rating": 4,
+        "est": 680.0
+      },
+      "Precinct 49": {
+        "rating": 3,
+        "est": 490.0
+      },
+      "Precinct 5": {
+        "rating": 2,
+        "est": 320.0
+      },
+      "Precinct 50": {
+        "rating": 2,
+        "est": 290.0
+      },
+      "Precinct 52": {
+        "rating": 5,
+        "est": 880.0
+      },
+      "Precinct 6": {
+        "rating": 3,
+        "est": 410.0
+      },
+      "Precinct 60": {
+        "rating": 3,
+        "est": 440.0
+      },
+      "Precinct 61": {
+        "rating": 3,
+        "est": 430.0
+      },
+      "Precinct 62": {
+        "rating": 3,
+        "est": 420.0
+      },
+      "Precinct 63": {
+        "rating": 3,
+        "est": 400.0
+      },
+      "Precinct 66": {
+        "rating": 2,
+        "est": 310.0
+      },
+      "Precinct 67": {
+        "rating": 4,
+        "est": 720.0
+      },
+      "Precinct 68": {
+        "rating": 2,
+        "est": 330.0
+      },
+      "Precinct 69": {
+        "rating": 3,
+        "est": 470.0
+      },
+      "Precinct 7": {
+        "rating": 2,
+        "est": 310.0
+      },
+      "Precinct 70": {
+        "rating": 4,
+        "est": 650.0
+      },
+      "Precinct 71": {
+        "rating": 4,
+        "est": 590.0
+      },
+      "Precinct 72": {
+        "rating": 3,
+        "est": 460.0
+      },
+      "Precinct 73": {
+        "rating": 5,
+        "est": 780.0
+      },
+      "Precinct 75": {
+        "rating": 5,
+        "est": 950.0
+      },
+      "Precinct 76": {
+        "rating": 2,
+        "est": 210.0
+      },
+      "Precinct 77": {
+        "rating": 3,
+        "est": 510.0
+      },
+      "Precinct 78": {
+        "rating": 2,
+        "est": 280.0
+      },
+      "Precinct 79": {
+        "rating": 4,
+        "est": 640.0
+      },
+      "Precinct 81": {
+        "rating": 3,
+        "est": 490.0
+      },
+      "Precinct 83": {
+        "rating": 4,
+        "est": 630.0
+      },
+      "Precinct 84": {
+        "rating": 3,
+        "est": 480.0
+      },
+      "Precinct 88": {
+        "rating": 3,
+        "est": 410.0
+      },
+      "Precinct 9": {
+        "rating": 3,
+        "est": 430.0
+      },
+      "Precinct 90": {
+        "rating": 3,
+        "est": 510.0
+      },
+      "Precinct 94": {
+        "rating": 2,
+        "est": 320.0
+      }
+    },
+    "skipped": [],
+    "invented": []
+  },
+  "gemini_with_data": {
+    "raw": "```json\n{\n  \"neighbourhoods\": [\n    {\"name\": \"Precinct 1\", \"rating\": 4, \"est_per_month\": 734.0},\n    {\"name\": \"Precinct 10\", \"rating\": 1, \"est_per_month\": 371.2},\n    {\"name\": \"Precinct 100\", \"rating\": 1, \"est_per_month\": 234.8},\n    {\"name\": \"Precinct 101\", \"rating\": 1, \"est_per_month\": 384.8},\n    {\"name\": \"Precinct 102\", \"rating\": 3, \"est_per_month\": 567.0},\n    {\"name\": \"Precinct 103\", \"rating\": 5, \"est_per_month\": 919.5},\n    {\"name\": \"Precinct 104\", \"rating\": 3, \"est_per_month\": 564.6},\n    {\"name\": \"Precinct 105\", \"rating\": 4, \"est_per_month\": 738.8},\n    {\"name\": \"Precinct 106\", \"rating\": 3, \"est_per_month\": 579.9},\n    {\"name\": \"Precinct 107\", \"rating\": 3, \"est_per_month\": 563.3},\n    {\"name\": \"Precinct 108\", \"rating\": 3, \"est_per_month\": 598.3},\n    {\"name\": \"Precinct 109\", \"rating\": 5, \"est_per_month\": 929.5},\n    {\"name\": \"Precinct 110\", \"rating\": 5, \"est_per_month\": 880.8},\n    {\"name\": \"Precinct 111\", \"rating\": 1, \"est_per_month\": 314.9},\n    {\"name\": \"Precinct 112\", \"rating\": 1, \"est_per_month\": 390.4},\n    {\"name\": \"Precinct 113\", \"rating\": 4, \"est_per_month\": 690.7},\n    {\"name\": \"Precinct 114\", \"rating\": 5, \"est_per_month\": 941.3},\n    {\"name\": \"Precinct 115\", \"rating\": 4, \"est_per_month\": 819.2},\n    {\"name\": \"Precinct 116\", \"rating\": 1, \"est_per_month\": 9.0},\n    {\"name\": \"Precinct 120\", \"rating\": 4, \"est_per_month\": 751.4},\n    {\"name\": \"Precinct 121\", \"rating\": 3, \"est_per_month\": 562.2},\n    {\"name\": \"Precinct 122\", \"rating\": 2, \"est_per_month\": 442.1},\n    {\"name\": \"Precinct 123\", \"rating\": 1, \"est_per_month\": 237.7},\n    {\"name\": \"Precinct 13\", \"rating\": 3, \"est_per_month\": 633.3},\n    {\"name\": \"Precinct 14\", \"rating\": 5, \"est_per_month\": 1198.9},\n    {\"name\": \"Precinct 17\", \"rating\": 1, \"est_per_month\": 308.4},\n    {\"name\": \"Precinct 18\", \"rating\": 4, \"est_per_month\": 795.9},\n    {\"name\": \"Precinct 19\", \"rating\": 4, \"est_per_month\": 734.1},\n    {\"name\": \"Precinct 20\", \"rating\": 1, \"est_per_month\": 345.2},\n    {\"name\": \"Precinct 22\", \"rating\": 1, \"est_per_month\": 26.9},\n    {\"name\": \"Precinct 23\", \"rating\": 3, \"est_per_month\": 547.9},\n    {\"name\": \"Precinct 24\", \"rating\": 2, \"est_per_month\": 406.4},\n    {\"name\": \"Precinct 25\", \"rating\": 4, \"est_per_month\": 643.0},\n    {\"name\": \"Precinct 26\", \"rating\": 1, \"est_per_month\": 263.9},\n    {\"name\": \"Precinct 28\", \"rating\": 2, \"est_per_month\": 444.3},\n    {\"name\": \"Precinct 30\", \"rating\": 1, \"est_per_month\": 376.9},\n    {\"name\": \"Precinct 32\", \"rating\": 3, \"est_per_month\": 560.5},\n    {\"name\": \"Precinct 33\", \"rating\": 1, \"est_per_month\": 399.9},\n    {\"name\": \"Precinct 34\", \"rating\": 3, \"est_per_month\": 575.2},\n    {\"name\": \"Precinct 40\", \"rating\": 5, \"est_per_month\": 1139.9},\n    {\"name\": \"Precinct 41\", \"rating\": 3, \"est_per_month\": 596.5},\n    {\"name\": \"Precinct 42\", \"rating\": 4, \"est_per_month\": 827.3},\n    {\"name\": \"Precinct 43\", \"rating\": 5, \"est_per_month\": 1057.8},\n    {\"name\": \"Precinct 44\", \"rating\": 5, \"est_per_month\": 1127.5},\n    {\"name\": \"Precinct 45\", \"rating\": 3, \"est_per_month\": 573.9},\n    {\"name\": \"Precinct 46\", \"rating\": 5, \"est_per_month\": 893.7},\n    {\"name\": \"Precinct 47\", \"rating\": 5, \"est_per_month\": 956.3},\n    {\"name\": \"Precinct 48\", \"rating\": 4, \"est_per_month\": 763.3},\n    {\"name\": \"Precinct 49\", \"rating\": 3, \"est_per_month\": 635.6},\n    {\"name\": \"Precinct 5\", \"rating\": 2, \"est_per_month\": 415.3},\n    {\"name\": \"Precinct 50\", \"rating\": 2, \"est_per_month\": 477.3},\n    {\"name\": \"Precinct 52\", \"rating\": 4, \"est_per_month\": 863.0},\n    {\"name\": \"Precinct 6\", \"rating\": 2, \"est_per_month\": 528.5},\n    {\"name\": \"Precinct 60\", \"rating\": 3, \"est_per_month\": 563.6},\n    {\"name\": \"Precinct 61\", \"rating\": 2, \"est_per_month\": 517.2},\n    {\"name\": \"Precinct 62\", \"rating\": 3, \"est_per_month\": 575.8},\n    {\"name\": \"Precinct 63\", \"rating\": 2, \"est_per_month\": 453.7},\n    {\"name\": \"Precinct 66\", \"rating\": 2, \"est_per_month\": 409.3},\n    {\"name\": \"Precinct 67\", \"rating\": 4, \"est_per_month\": 866.3},\n    {\"name\": \"Precinct 68\", \"rating\": 2, \"est_per_month\": 436.2},\n    {\"name\": \"Precinct 69\", \"rating\": 1, \"est_per_month\": 376.2},\n    {\"name\": \"Precinct 7\", \"rating\": 2, \"est_per_month\": 467.3},\n    {\"name\": \"Precinct 70\", \"rating\": 3, \"est_per_month\": 611.6},\n    {\"name\": \"Precinct 71\", \"rating\": 2, \"est_per_month\": 526.4},\n    {\"name\": \"Precinct 72\", \"rating\": 2, \"est_per_month\": 498.7},\n    {\"name\": \"Precinct 73\", \"rating\": 5, \"est_per_month\": 870.3},\n    {\"name\": \"Precinct 75\", \"rating\": 5, \"est_per_month\": 1439.7},\n    {\"name\": \"Precinct 76\", \"rating\": 1, \"est_per_month\": 226.1},\n    {\"name\": \"Precinct 77\", \"rating\": 2, \"est_per_month\": 510.1},\n    {\"name\": \"Precinct 78\", \"rating\": 1, \"est_per_month\": 380.2},\n    {\"name\": \"Precinct 79\", \"rating\": 4, \"est_per_month\": 667.4},\n    {\"name\": \"Precinct 81\", \"rating\": 2, \"est_per_month\": 429.6},\n    {\"name\": \"Precinct 83\", \"rating\": 3, \"est_per_month\": 617.2},\n    {\"name\": \"Precinct 84\", \"rating\": 3, \"est_per_month\": 536.8},\n    {\"name\": \"Precinct 88\", \"rating\": 1, \"est_per_month\": 348.7},\n    {\"name\": \"Precinct 9\", \"rating\": 2, \"est_per_month\": 499.3},\n    {\"name\": \"Precinct 90\", \"rating\": 3, \"est_per_month\": 542.3},\n    {\"name\": \"Precinct 94\", \"rating\": 1, \"est_per_month\": 367.5}\n  ]\n}\n```",
+    "parsed": {
+      "Precinct 1": {
+        "rating": 4,
+        "est": 734.0
+      },
+      "Precinct 10": {
+        "rating": 1,
+        "est": 371.2
+      },
+      "Precinct 100": {
+        "rating": 1,
+        "est": 234.8
+      },
+      "Precinct 101": {
+        "rating": 1,
+        "est": 384.8
+      },
+      "Precinct 102": {
+        "rating": 3,
+        "est": 567.0
+      },
+      "Precinct 103": {
+        "rating": 5,
+        "est": 919.5
+      },
+      "Precinct 104": {
+        "rating": 3,
+        "est": 564.6
+      },
+      "Precinct 105": {
+        "rating": 4,
+        "est": 738.8
+      },
+      "Precinct 106": {
+        "rating": 3,
+        "est": 579.9
+      },
+      "Precinct 107": {
+        "rating": 3,
+        "est": 563.3
+      },
+      "Precinct 108": {
+        "rating": 3,
+        "est": 598.3
+      },
+      "Precinct 109": {
+        "rating": 5,
+        "est": 929.5
+      },
+      "Precinct 110": {
+        "rating": 5,
+        "est": 880.8
+      },
+      "Precinct 111": {
+        "rating": 1,
+        "est": 314.9
+      },
+      "Precinct 112": {
+        "rating": 1,
+        "est": 390.4
+      },
+      "Precinct 113": {
+        "rating": 4,
+        "est": 690.7
+      },
+      "Precinct 114": {
+        "rating": 5,
+        "est": 941.3
+      },
+      "Precinct 115": {
+        "rating": 4,
+        "est": 819.2
+      },
+      "Precinct 116": {
+        "rating": 1,
+        "est": 9.0
+      },
+      "Precinct 120": {
+        "rating": 4,
+        "est": 751.4
+      },
+      "Precinct 121": {
+        "rating": 3,
+        "est": 562.2
+      },
+      "Precinct 122": {
+        "rating": 2,
+        "est": 442.1
+      },
+      "Precinct 123": {
+        "rating": 1,
+        "est": 237.7
+      },
+      "Precinct 13": {
+        "rating": 3,
+        "est": 633.3
+      },
+      "Precinct 14": {
+        "rating": 5,
+        "est": 1198.9
+      },
+      "Precinct 17": {
+        "rating": 1,
+        "est": 308.4
+      },
+      "Precinct 18": {
+        "rating": 4,
+        "est": 795.9
+      },
+      "Precinct 19": {
+        "rating": 4,
+        "est": 734.1
+      },
+      "Precinct 20": {
+        "rating": 1,
+        "est": 345.2
+      },
+      "Precinct 22": {
+        "rating": 1,
+        "est": 26.9
+      },
+      "Precinct 23": {
+        "rating": 3,
+        "est": 547.9
+      },
+      "Precinct 24": {
+        "rating": 2,
+        "est": 406.4
+      },
+      "Precinct 25": {
+        "rating": 4,
+        "est": 643.0
+      },
+      "Precinct 26": {
+        "rating": 1,
+        "est": 263.9
+      },
+      "Precinct 28": {
+        "rating": 2,
+        "est": 444.3
+      },
+      "Precinct 30": {
+        "rating": 1,
+        "est": 376.9
+      },
+      "Precinct 32": {
+        "rating": 3,
+        "est": 560.5
+      },
+      "Precinct 33": {
+        "rating": 1,
+        "est": 399.9
+      },
+      "Precinct 34": {
+        "rating": 3,
+        "est": 575.2
+      },
+      "Precinct 40": {
+        "rating": 5,
+        "est": 1139.9
+      },
+      "Precinct 41": {
+        "rating": 3,
+        "est": 596.5
+      },
+      "Precinct 42": {
+        "rating": 4,
+        "est": 827.3
+      },
+      "Precinct 43": {
+        "rating": 5,
+        "est": 1057.8
+      },
+      "Precinct 44": {
+        "rating": 5,
+        "est": 1127.5
+      },
+      "Precinct 45": {
+        "rating": 3,
+        "est": 573.9
+      },
+      "Precinct 46": {
+        "rating": 5,
+        "est": 893.7
+      },
+      "Precinct 47": {
+        "rating": 5,
+        "est": 956.3
+      },
+      "Precinct 48": {
+        "rating": 4,
+        "est": 763.3
+      },
+      "Precinct 49": {
+        "rating": 3,
+        "est": 635.6
+      },
+      "Precinct 5": {
+        "rating": 2,
+        "est": 415.3
+      },
+      "Precinct 50": {
+        "rating": 2,
+        "est": 477.3
+      },
+      "Precinct 52": {
+        "rating": 4,
+        "est": 863.0
+      },
+      "Precinct 6": {
+        "rating": 2,
+        "est": 528.5
+      },
+      "Precinct 60": {
+        "rating": 3,
+        "est": 563.6
+      },
+      "Precinct 61": {
+        "rating": 2,
+        "est": 517.2
+      },
+      "Precinct 62": {
+        "rating": 3,
+        "est": 575.8
+      },
+      "Precinct 63": {
+        "rating": 2,
+        "est": 453.7
+      },
+      "Precinct 66": {
+        "rating": 2,
+        "est": 409.3
+      },
+      "Precinct 67": {
+        "rating": 4,
+        "est": 866.3
+      },
+      "Precinct 68": {
+        "rating": 2,
+        "est": 436.2
+      },
+      "Precinct 69": {
+        "rating": 1,
+        "est": 376.2
+      },
+      "Precinct 7": {
+        "rating": 2,
+        "est": 467.3
+      },
+      "Precinct 70": {
+        "rating": 3,
+        "est": 611.6
+      },
+      "Precinct 71": {
+        "rating": 2,
+        "est": 526.4
+      },
+      "Precinct 72": {
+        "rating": 2,
+        "est": 498.7
+      },
+      "Precinct 73": {
+        "rating": 5,
+        "est": 870.3
+      },
+      "Precinct 75": {
+        "rating": 5,
+        "est": 1439.7
+      },
+      "Precinct 76": {
+        "rating": 1,
+        "est": 226.1
+      },
+      "Precinct 77": {
+        "rating": 2,
+        "est": 510.1
+      },
+      "Precinct 78": {
+        "rating": 1,
+        "est": 380.2
+      },
+      "Precinct 79": {
+        "rating": 4,
+        "est": 667.4
+      },
+      "Precinct 81": {
+        "rating": 2,
+        "est": 429.6
+      },
+      "Precinct 83": {
+        "rating": 3,
+        "est": 617.2
+      },
+      "Precinct 84": {
+        "rating": 3,
+        "est": 536.8
+      },
+      "Precinct 88": {
+        "rating": 1,
+        "est": 348.7
+      },
+      "Precinct 9": {
+        "rating": 2,
+        "est": 499.3
+      },
+      "Precinct 90": {
+        "rating": 3,
+        "est": 542.3
+      },
+      "Precinct 94": {
+        "rating": 1,
+        "est": 367.5
+      }
+    },
+    "skipped": [],
+    "invented": []
+  }
+}

@@ -1,0 +1,10 @@
+Rows started with: 1,658,982
+
+duplicate reports: before 1,658,982, after 1,658,981, removed 1
+missing or out-of-range date: before 1,658,981, after 1,658,981, removed 0
+missing neighbourhood (precinct): before 1,658,981, after 1,658,887, removed 94
+invalid coordinates: before 1,658,887, after 1,658,858, removed 29
+outside city: before 1,658,858, after 1,658,858, removed 0
+
+Number of neighbourhoods (police precincts): 78
+Date range: 2022-01-01 to 2024-12-31
