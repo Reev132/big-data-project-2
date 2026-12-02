@@ -1,6 +1,6 @@
 from classify import addCategory
 from clean import startClean
-from fetch import downloadIncidentReports
+from fetch import ensureIncidentReportsAvailable
 from spark import getSpark
 from summarize import buildNeighborhoodMonth, writeT1Summary
 
@@ -10,6 +10,8 @@ import pyarrow.compute as pc
 import re 
 
 if __name__ == "__main__":
+    ensureIncidentReportsAvailable()
+
     sparkInstance = getSpark()
     df = sparkInstance.read.parquet("raw_complaints/")
 

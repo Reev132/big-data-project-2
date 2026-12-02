@@ -157,3 +157,9 @@ def downloadIncidentReports(max_worker_threads=2, max_page_size=10000):
     if total != expected:
         raise RuntimeError(f"Row count mismatch: expected {expected}, got {total}")
     return total
+
+def ensureIncidentReportsAvailable():
+    if len(list(OUT_DIR.glob("*.parquet"))) == 36:
+        print("Raw data found, skipping download.")
+        return
+    downloadIncidentReports()
