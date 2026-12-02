@@ -1,19 +1,20 @@
 from classify import addCategory
 from clean import startClean
-from fetch import ensureIncidentReportsAvailable
+from fetch import ensureDatasetAvailable, COMPLAINTS
 from spark import getSpark
 from summarize import buildNeighborhoodMonth, writeT1Summary
 
 from pyspark.sql import functions as F
+from pyspark import StorageLevel
 import pyarrow.parquet as pq
 import pyarrow.compute as pc
 import re 
 
 if __name__ == "__main__":
-    ensureIncidentReportsAvailable()
+    ensureDatasetAvailable(COMPLAINTS)
 
     sparkInstance = getSpark()
-    df = sparkInstance.read.parquet("raw_complaints/")
+    df = sparkInstance.read.parquet("raw/complaints")
 
     cleanDf, log = startClean(df)
     cleanDf = cleanDf.persist(StorageLevel.DISK_ONLY)
