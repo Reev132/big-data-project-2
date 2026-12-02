@@ -2,6 +2,7 @@ from classify import addCategory
 from clean import startClean
 from fetch import downloadIncidentReports
 from spark import getSpark
+from summarize import buildNeighborhoodMonth
 
 from pyspark.sql import functions as F
 
@@ -9,14 +10,14 @@ if __name__ == "__main__":
     sparkInstance = getSpark()
     df = sparkInstance.read.parquet("raw_complaints/")
 
-    clean_df, log = startClean(df)
-    classified_df = addCategory(clean_df)
+    cleanDf, log = startClean(df)
+    classifiedDf = addCategory(cleanDf)
+    summary = buildNeighborhoodMonth(classifiedDf)
+    summary.cache()
 
-    (classified_df.filter(F.col("category") == "other")
-        .groupBy("ofns_desc").count()
-        .orderBy(F.desc("count"))
-        .show(100, truncate=False))
-
-    classified_df.groupBy("category").count().orderBy(F.desc("count")).show()
+    print("summary rows:", summary.count())
     
+    summary.show(10, truncate=False)
+    summary.toPandas().to_parquet("neighbourhood_month.parquet", index=False)
+
     sparkInstance.stop()
