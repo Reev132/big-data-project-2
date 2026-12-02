@@ -5,6 +5,8 @@ from spark import getSpark
 from summarize import buildNeighborhoodMonth
 
 from pyspark.sql import functions as F
+import pyarrow.parquet as pq
+import pyarrow.compute as pc
 
 if __name__ == "__main__":
     sparkInstance = getSpark()
@@ -27,5 +29,9 @@ if __name__ == "__main__":
         F.sum("other").alias("other"),
     ).show()
 
-    
     sparkInstance.stop()
+
+    t = pq.read_table("neighbourhood_month.parquet")
+    print("rows:", t.num_rows)                      # 2795
+    for c in ["total_incidents", "persons", "property", "other"]:
+        print(c, pc.sum(t[c]).as_py())
