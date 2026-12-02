@@ -11,7 +11,7 @@ def buildNeighborhoodMonth(dataFrame):
     totals = dataFrame.groupBy(*KEYS).agg(
         F.count("*").alias("total_incidents"),
         F.sum((F.col("category") == "crimes against persons").cast("int")).alias("persons"),
-        F.sum((F.col("category") == "crimes against property").cast("int")).alias("persons"),
+        F.sum((F.col("category") == "crimes against property").cast("int")).alias("property"),
         F.sum((F.col("category") == "other").cast("int")).alias("other"),
     )
 

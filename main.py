@@ -20,4 +20,12 @@ if __name__ == "__main__":
     summary.show(10, truncate=False)
     summary.toPandas().to_parquet("neighbourhood_month.parquet", index=False)
 
+    summary.agg(
+        F.sum("total_incidents").alias("total"),
+        F.sum("persons").alias("persons"),
+        F.sum("property").alias("property"),
+        F.sum("other").alias("other"),
+    ).show()
+
+    
     sparkInstance.stop()
