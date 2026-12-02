@@ -86,7 +86,7 @@ def fetchMonth(start, end, bar, columns, schema, page_size):
             bar.update(len(page))
 
             if len(page) < page_size:
-                return start, rows
+                break
             
             offset += page_size
 

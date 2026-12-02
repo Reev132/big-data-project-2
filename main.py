@@ -1,13 +1,9 @@
-from pyspark.sql import SparkSession
-from data import downloadIncidentReports
+from fetch import downloadIncidentReports
+from spark import getSpark
 
-def getSpark(): 
-    return SparkSession.builder.appName("GroupProject2").master("local[*]").getOrCreate()
+from pyspark.sql import functions as F
 
 if __name__ == "__main__":
     sparkInstance = getSpark()
-
-    total = downloadIncidentReports()
-    print(f"Downloaded: {total} rows")
 
     sparkInstance.stop()
