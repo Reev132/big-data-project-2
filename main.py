@@ -1,3 +1,4 @@
+from classify import addCategory
 from clean import startClean
 from fetch import downloadIncidentReports
 from spark import getSpark
@@ -9,7 +10,13 @@ if __name__ == "__main__":
     df = sparkInstance.read.parquet("raw_complaints/")
 
     clean_df, log = startClean(df)
-    for name, rowsAfter, removed in log:
-        print(f"{name:40s} rows after: {rowsAfter:>9,}  removed: {removed:>6,}")
+    classified_df = addCategory(clean_df)
 
+    (classified_df.filter(F.col("category") == "other")
+        .groupBy("ofns_desc").count()
+        .orderBy(F.desc("count"))
+        .show(100, truncate=False))
+
+    classified_df.groupBy("category").count().orderBy(F.desc("count")).show()
+    
     sparkInstance.stop()
