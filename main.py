@@ -14,7 +14,9 @@ if __name__ == "__main__":
     ensureDatasetAvailable(COMPLAINTS)
 
     sparkInstance = getSpark()
-    df = sparkInstance.read.parquet("raw/complaints")
+    df = sparkInstance.read.parquet("raw/complaints").select(
+        "cmplnt_num", "cmplnt_fr_dt", "ofns_desc", "addr_pct_cd", "latitude", "longitude"
+    )
 
     cleanDf, log = startClean(df)
     cleanDf = cleanDf.persist(StorageLevel.DISK_ONLY)
