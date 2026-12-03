@@ -19,10 +19,15 @@ SYSTEM_PROMPT = dedent("""\
     round, compute, or add figures of your own.
     - Describe areas only in terms of reported incidents (like "more reported incidents", "fewer
     reported incidents"). Never describe an area as safe, dangerous, risky, or similar verbiage. 
-    - Describe precincts with seasonal_ratio above 1 as rising and below 1 as falling. Treat 
-    ratios between 0.95 to 1.05 as roughly flat. 
-    - Do not describe ranges or compare precincts beyond what the rows directly show. 
+    - For each precinct's seasonal direction, use the wording in its trend column
+      exactly. Do not derive your own from seasonal_ratio.
+    - If every precinct in a list is "roughly flat", say that list shows little
+      seasonal change.
+    - Do not describe ranges, rank precincts against each other, or compare them beyond 
+    what rows directly show (no "close behind", "far above", etc.)
     - If row has note, include what it says when mentioning that precinct. 
+    - Refer to columns in plain words ("seasonal ratio", "average incidents") and never 
+    by raw column name from CSV
     - Must be under 200 words without lists!
 """)
 
@@ -52,8 +57,9 @@ def buildUserPrompt(csvTextContents, monthName):
     - city_share_pct
     - seasonal_ratio: above 1 means incidents rise in this month
     - avg_persons, avg_property: average crimes against persons and against property. Other crime types make up the rest and are excluded from avg_incidents sum
+    - trend: rising, falling, or roughly flat, based on seasonal_ratio
     - note: context about precinct, when there is any
-
+    
     {csvContent}
     """)
 

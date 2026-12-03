@@ -22,7 +22,7 @@ MANHATTAN_NORTH = {*range(19, 21), *range(22, 27), 28, 30, *range(32, 35)}
 BRONX = {*range(40, 51), 52}
 BROOKLYN_SOUTH = {*range(60, 64), *range(66, 73), 76, 78}
 BROOKLYN_NORTH = {73, 75, 77, 79, 81, 83, 84, 88, 90, 94}
-QUEENS_SOUTH = {*range(100, 103), *range(105, 108), 113}
+QUEENS_SOUTH = {*range(100, 104), *range(105, 108), 113}
 QUEENS_NORTH = {104, *range(108, 113), 114, 115}
 STATEN_ISLAND = range(120, 124)
 
@@ -84,6 +84,14 @@ def writeT1Summary(log, cleanedDf, path="t1_summary.txt"):
 
     with open(path, "w") as f:
         f.write("\n".join(lines) + "\n")
+
+def trend(r):
+    """ 
+    Computes a static trend for ranges below 0.95 and greater than 1.05
+    """
+    if r > 1.05: return "rising"
+    if r < 0.95: return "falling"
+    return "roughly flat"
 
 def borough(p):
     """ 
@@ -157,15 +165,18 @@ def pickLists(outlook):
     )
 
     rows = rows[["list", "precinct", "borough", "avg_incidents", "city_share_pct", "seasonal_ratio", "avg_persons", "avg_property"]]
-    rows["note"] = rows["precinct"].map({22: "Central Park (few residents)"}).fillna("")
-
-    return rows.round({ 
+    rows = rows.round({ 
         "avg_incidents": 1,
         "city_share_pct": 1,
         "seasonal_ratio": 2,
         "avg_persons": 1,
         "avg_property": 1
     })
+
+    rows["trend"] = rows["seasonal_ratio"].map(trend)
+    rows["note"] = rows["precinct"].map({22: "Central Park (few residents)"}).fillna("")
+
+    return rows
 
 def generateSummaryForMonth(month, src="neighbourhood_month.parquet"):
     """ 
