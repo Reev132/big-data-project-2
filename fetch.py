@@ -39,6 +39,25 @@ def throttleRequest():
         
         _last = time.time()
 
+def writeNetworkResponseRetrievalInfo(ds, path="retrieved_at.json"):
+    """ 
+    For caching purposes and as fetching this data set takes a LONG time, it is best
+    for us to speed up resource fetch and only do it if required.
+    """
+
+    dataChangedRequest = httpSession.head(ds.url, params={"$limit": 1}, timeout=30)
+    dataChangedRequest.raise_for_status()
+
+    retrievalInformation = { 
+        "dataset": ds.dataset_id,
+        "retrieved_at": time.strftime("%Y-%m-%d %H:%M:%S"),
+        "source_last_modified": dataChangedRequest.headers.get("Last-Modified"),
+        "etag": dataChangedRequest.headers.get("ETag")
+    }
+
+    with open(path, "w") as jsonF:
+        json.dump(retrievalInformation, jsonF, indent=4)
+
 @dataclass(frozen=True)
 class Dataset: 
     """ 
@@ -89,7 +108,7 @@ retries = Retry(
     total=6,
     backoff_factor=2,
     status_forcelist=(429, 500, 502, 503, 504),
-    allowed_methods=("GET",),
+    allowed_methods=("GET", "HEAD"),
 )
 
 httpSession.mount('https://', HTTPAdapter(max_retries=retries))
@@ -97,9 +116,6 @@ httpSession.mount('https://', HTTPAdapter(max_retries=retries))
 DATE_COLUMN = "cmplnt_fr_dt"
 START_INCLUSIVE = datetime(2022, 1, 1)
 END_EXCLUSIVE = datetime(2025, 1, 1)
-
-OUT_DIR = Path("raw_complaints")
-OUT_DIR.mkdir(exist_ok=True)
 
 def monthRanges(start, end):
     """
@@ -223,7 +239,34 @@ def downloadDataset(ds, max_worker_threads):
     if total != expected:
         raise RuntimeError(f"{ds.name} row count mismatch: expected {expected}, got {total}")
     
+    writeNetworkResponseRetrievalInfo(ds)
     return total
+
+def ensureDatasetIsNotStale(ds, path="retrieved_at.json"):
+    """
+    Check to ensure that network does not need to re-fetch data if we data did not change 
+    from upstream
+    """
+
+    if not os.path.exists(path):
+        print(f"{ds.name} did not have retrieval information saved")
+        return 
+    
+    with open(path) as retrievalJson:
+        saved = json.load(retrievalJson)
+    
+    try:
+        dataChangedRequest = httpSession.head(ds.url, params={"$limit": 1}, timeout=30)
+        dataChangedRequest.raise_for_status()
+    except Exception as e: 
+        print(f"{ds.name} failed to check source data changed because of {type(e).__name__}")
+        return
+    
+    current = dataChangedRequest.headers.get("Last-Modified")
+
+    if current != saved.get("source_last_modified"):
+        print(f"{ds.name} data changed where instead of {saved.get("source_last_modified")}, it is now {current}")
+    
 
 def ensureDatasetAvailable(ds, threads=2):
     expected_files = {f"{s:%Y-%m}.parquet" for s, _ in monthRanges(ds.start, ds.end)}
@@ -231,6 +274,8 @@ def ensureDatasetAvailable(ds, threads=2):
     
     if expected_files <= existing:
         print(f"{ds.name}: raw data found, skipping download.")
+        ensureDatasetIsNotStale(ds)
         return
     
     downloadDataset(ds, threads)
+    writeNetworkResponseRetrievalInfo(ds)
