@@ -33,6 +33,15 @@ SYSTEM_PROMPT = dedent("""\
     by raw column name from CSV
     - Only say a list shows little seasonal change if every row in that list has the
     trend "roughly flat". Otherwise don't say it.
+    - For the first two precincts in each list, write "Precinct <number> (<borough>)"
+    and give its avg_incidents, copied exactly. For the busiest precinct, also give
+    its city_share_pct. Mention any other precincts by number and trend only.
+    - When describing a list, group precincts by trend: name the rising ones together,
+    then the roughly flat ones, then the falling ones. Never write "all X except Y".
+    - Do not add intensity words to a trend. Use only "rising", "falling", or
+    "roughly flat", never "slight", "sharp", "steady", "sharply", or "modest".
+    - State averages as facts about this month ("have the most reported incidents
+    this month"). Do not use "typically", "usually", "generally", or "tend to".
     - Must be under 200 words without lists!
 """)
 
