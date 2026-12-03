@@ -10,10 +10,11 @@ import os
 import re
 import json
 import time
-import httpx
+import requests
+from dotenv import load_dotenv
+load_dotenv()
 
 # ── Config ──────────────────────────────────────────────────────────────────
-GROQ_API_KEY  = os.environ.get("GROQ_API_KEY", "")
 GROQ_ENDPOINT = "https://api.groq.com/openai/v1/chat/completions"
 MODEL         = "openai/gpt-oss-120b"
 CITY          = "New York City"
@@ -60,25 +61,19 @@ Rules:
 # ── Core HTTP call ───────────────────────────────────────────────────────────
 def _groq_call(messages: list[dict], max_tokens: int = 1000) -> str:
     """Make one call to the Groq API and return the reply text."""
-    if not GROQ_API_KEY:
-        raise ValueError("GROQ_API_KEY environment variable is not set.")
-
-    response = httpx.post(
+    r = requests.post(
         GROQ_ENDPOINT,
-        headers={
-            "Authorization": f"Bearer {GROQ_API_KEY}",
-            "Content-Type":  "application/json",
-        },
+        headers={"Authorization": f"Bearer {os.environ['GROQ_API_KEY']}"},
         json={
             "model":       MODEL,
-            "messages":    messages,
             "temperature": 0,
-            "max_tokens":  max_tokens,
+            "max_completion_tokens": max_tokens,
+            "messages":    messages,
         },
-        timeout=30,
+        timeout=180,
     )
-    response.raise_for_status()
-    return response.json()["choices"][0]["message"]["content"]
+    r.raise_for_status()
+    return r.json()["choices"][0]["message"]["content"]
 
 
 # ── Step 1: Parse user message → structured JSON ─────────────────────────────

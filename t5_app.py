@@ -8,9 +8,6 @@ Two pages via st.tabs:
    Chat    plain-English assistant
    Map     hotel + attraction explorer
 """
-from dotenv import load_dotenv
-load_dotenv()
-
 import json
 import datetime
 import pandas as pd
