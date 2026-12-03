@@ -1,12 +1,12 @@
 """
 app.py
-──────
-Task 5 — Natural-Language Assistant Web App
+
+Task 5  Natural-Language Assistant Web App
 Run with:  streamlit run app.py
 
 Two pages via st.tabs:
-  💬 Chat   — plain-English assistant
-  🗺️ Map    — hotel + attraction explorer
+   Chat    plain-English assistant
+   Map     hotel + attraction explorer
 """
 
 import json
@@ -25,10 +25,10 @@ from llm_utils  import (
 )
 from data_utils import fetch_all_data, build_data_context, build_sources
 
-# ── Page config ───────────────────────────────────────────────────────────────
+#  Page config 
 st.set_page_config(
     page_title="NYC Travel Assistant",
-    page_icon="🗽",
+    page_icon="",
     layout="wide",
 )
 
@@ -40,7 +40,7 @@ MONTH_NAMES = [
 ]
 
 
-# ── Session state initialisation ──────────────────────────────────────────────
+#  Session state initialisation 
 def _init_state():
     defaults = {
         "messages":        [],   # list of {role, content, sources?}
@@ -54,21 +54,21 @@ def _init_state():
 _init_state()
 
 
-# ── Tabs ──────────────────────────────────────────────────────────────────────
-tab_chat, tab_map = st.tabs(["💬 Chat Assistant", "🗺️ Map Explorer"])
+#  Tabs 
+tab_chat, tab_map = st.tabs([" Chat Assistant", " Map Explorer"])
 
 
-# ═══════════════════════════════════════════════════════════════════════════════
+# 
 #  CHAT PAGE
-# ═══════════════════════════════════════════════════════════════════════════════
+# 
 with tab_chat:
-    st.title("🗽 NYC Travel Assistant")
+    st.title(" NYC Travel Assistant")
     st.caption("Ask me anything about planning your trip to New York City.")
 
     # New conversation button
     col_title, col_btn = st.columns([8, 2])
     with col_btn:
-        if st.button("🔄 New conversation", use_container_width=True):
+        if st.button(" New conversation", use_container_width=True):
             st.session_state.messages       = []
             st.session_state.collected      = {}
             st.session_state.awaiting_field = None
@@ -76,15 +76,15 @@ with tab_chat:
 
     st.divider()
 
-    # ── Render conversation history ───────────────────────────────────────────
+    #  Render conversation history 
     for msg in st.session_state.messages:
         with st.chat_message(msg["role"]):
             st.markdown(msg["content"])
             if msg.get("sources"):
-                with st.expander("📋 Data sources & timestamps"):
+                with st.expander(" Data sources & timestamps"):
                     st.caption(msg["sources"])
 
-    # ── Chat input ────────────────────────────────────────────────────────────
+    #  Chat input 
     user_input = st.chat_input(
         f"e.g. 'I'm going to NYC for 3 nights in July, budget $180/night'"
     )
@@ -95,11 +95,11 @@ with tab_chat:
         with st.chat_message("user"):
             st.markdown(user_input)
 
-        # ── Process the message ───────────────────────────────────────────────
+        #  Process the message 
         with st.chat_message("assistant"):
 
             # 1. Parse with LLM
-            with st.spinner("Understanding your request…"):
+            with st.spinner("Understanding your request"):
                 try:
                     parsed = parse_user_request(
                         user_input,
@@ -129,12 +129,12 @@ with tab_chat:
                 st.session_state.awaiting_field = detail
 
             elif status == "invalid":
-                reply   = f"🤔 Something seems off — {detail}\nCould you clarify?"
+                reply   = f" Something seems off  {detail}\nCould you clarify?"
                 sources = ""
 
             else:
-                # 3. All fields present — fetch real data
-                with st.spinner("📊 Fetching data from your teammates' outputs…"):
+                # 3. All fields present  fetch real data
+                with st.spinner(" Fetching data from your teammates' outputs"):
                     try:
                         results = fetch_all_data(
                             month     = fields["month"],
@@ -151,7 +151,7 @@ with tab_chat:
                 data_ctx = build_data_context(results, fields)
 
                 # 5. Generate LLM answer and number-check it
-                with st.spinner("✍️ Writing your personalised answer…"):
+                with st.spinner(" Writing your personalised answer"):
                     answer = generate_answer(user_input, data_ctx)
 
                     if not number_check(answer, data_ctx):
@@ -160,7 +160,7 @@ with tab_chat:
                         if not number_check(answer, data_ctx):
                             # Fallback: show tables directly
                             answer = (
-                                "⚠️ I couldn't fully verify my answer, "
+                                " I couldn't fully verify my answer, "
                                 "so here's the raw data instead:\n\n"
                             )
                             if results.get("t4_hotels") is not None:
@@ -175,7 +175,7 @@ with tab_chat:
             # Render the reply
             st.markdown(reply)
             if sources:
-                with st.expander("📋 Data sources & timestamps"):
+                with st.expander(" Data sources & timestamps"):
                     st.caption(sources)
 
         # Save to history
@@ -186,32 +186,32 @@ with tab_chat:
         })
 
 
-# ═══════════════════════════════════════════════════════════════════════════════
+# 
 #  MAP PAGE
-# ═══════════════════════════════════════════════════════════════════════════════
+# 
 with tab_map:
-    st.title("🗺️ Explore New York City")
-    st.caption("© OpenStreetMap contributors (ODbL)")
+    st.title(" Explore New York City")
+    st.caption(" OpenStreetMap contributors (ODbL)")
 
     col_month, col_budget = st.columns(2)
     with col_month:
         selected_month = st.selectbox(
-            "📅 Month",
+            " Month",
             options=list(range(1, 13)),
             format_func=lambda m: MONTH_NAMES[m - 1],
             index=6,   # default to July
         )
     with col_budget:
         budget = st.number_input(
-            "💰 Nightly budget (USD)",
+            " Nightly budget (USD)",
             min_value=50,
             max_value=2000,
             value=180,
             step=10,
         )
 
-    if st.button("🔍 Load map", use_container_width=False):
-        with st.spinner("Loading hotels and attractions…"):
+    if st.button(" Load map", use_container_width=False):
+        with st.spinner("Loading hotels and attractions"):
 
             # Pick a check-in date ~90 days from now for hotel pricing
             check_in = (
@@ -230,7 +230,7 @@ with tab_map:
         attractions_df = results.get("t8_attractions")
         neighborhoods_df = results.get("t8_neighborhoods")
 
-        # ── Build map dataframe ───────────────────────────────────────────────
+        #  Build map dataframe 
         # st.map needs "lat" and "lon" columns;
         # optional "color" (hex) and "size" columns for styling
         map_rows = []
@@ -238,14 +238,14 @@ with tab_map:
         if hotels_df is not None and not hotels_df.empty:
             h = hotels_df[["latitude", "longitude"]].copy()
             h.columns = ["lat", "lon"]
-            h["color"] = "#1a73e8"   # blue — hotels
+            h["color"] = "#1a73e8"   # blue  hotels
             h["size"]  = 60
             map_rows.append(h)
 
         if attractions_df is not None and not attractions_df.empty:
             a = attractions_df[["latitude", "longitude"]].copy()
             a.columns = ["lat", "lon"]
-            a["color"] = "#e53935"   # red — attractions
+            a["color"] = "#e53935"   # red  attractions
             a["size"]  = 90
             map_rows.append(a)
 
@@ -253,19 +253,19 @@ with tab_map:
             combined = pd.concat(map_rows, ignore_index=True)
             st.map(combined, color="color", size="size")
             st.caption(
-                "🔵 Hotels within budget  🔴 Top attractions  "
-                "| © OpenStreetMap contributors (ODbL)"
+                " Hotels within budget   Top attractions  "
+                "|  OpenStreetMap contributors (ODbL)"
             )
         else:
-            st.info("No map data available yet — check that teammate outputs are loaded.")
+            st.info("No map data available yet  check that teammate outputs are loaded.")
 
         st.divider()
 
-        # ── Tables below the map ──────────────────────────────────────────────
+        #  Tables below the map 
         col_attr, col_hood = st.columns(2)
 
         with col_attr:
-            st.subheader("🏛️ Top 10 Places to Visit")
+            st.subheader(" Top 10 Places to Visit")
             if attractions_df is not None and not attractions_df.empty:
                 display_cols = [
                     c for c in
@@ -278,12 +278,12 @@ with tab_map:
                     use_container_width=True,
                     hide_index=True,
                 )
-                st.caption("Incident data: NYC Open Data (2022–2024)")
+                st.caption("Incident data: NYC Open Data (20222024)")
             else:
                 st.info("Attraction data not yet available.")
 
         with col_hood:
-            st.subheader("🏘️ Top 5 Neighbourhoods")
+            st.subheader(" Top 5 Neighbourhoods")
             if neighborhoods_df is not None and not neighborhoods_df.empty:
                 display_cols = [
                     c for c in
@@ -296,6 +296,6 @@ with tab_map:
                     use_container_width=True,
                     hide_index=True,
                 )
-                st.caption("Incident data: NYC Open Data (2022–2024)")
+                st.caption("Incident data: NYC Open Data (20222024)")
             else:
                 st.info("Neighbourhood data not yet available.")
