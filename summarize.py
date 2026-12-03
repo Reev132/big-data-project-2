@@ -92,3 +92,30 @@ def buildOutlook(path, month):
     chosen["seasonal_ratio"] = chosen["avg_incidents"] / chosen["all_month_avg"].replace(0, float("nan"))
 
     return chosen.reset_index()
+
+def pickLists(outlook):
+    """ 
+    Rows from Outlook Dataframe sent to LLM and there might be a case in which a precint can appear
+    more than one time; therefore, rows have an identifier that tells where it came from
+    """
+
+    steady = outlook[outlook["all_month_avg"] >= MIN_ALL_MONTH_AVG]
+
+    rows = pd.concat(
+        [
+            outlook.nlargest(5, "avg_incidents").assign(list="most_incidents"),
+            steady.nlargest(5, "seasonal_ratio").assign(list="largest_seasonal_increase"),
+            outlook.nsmallest(5, "avg_incidents").assign(list="fewest_incidents")
+        ],
+        ignore_index=True
+    )
+
+    rows = rows[["list", "precint", "avg_incidents", "city_share_pct", "seasonal_ratio", "avg_persons", "avg_property"]]
+
+    return rows.round({ 
+        "avg_incidents": 1,
+        "city_share_pct": 1,
+        "seasonal_ratio": 2,
+        "avg_persons": 1,
+        "avg_property": 1
+    })
