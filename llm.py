@@ -11,6 +11,21 @@ if not MODEL:
 ALLOWED_EXTRA = {2022.0, 2023.0, 2024.0, 3.0, 5.0, 15.0} # from upstream data
 NUM_PATTERN = re.compile(r"\d+(?:\.\d+)?")
 
+SYSTEM_PROMPT = dedent("""\
+    You need to write brief, tourist-friendly summaries of NYC police precinct data
+
+    Rules:
+    - Use ONLY values that appear verbatim in data provided and copy that exactly. Do not 
+    round, compute, or add figures of your own.
+    - Describe areas only in terms of reported incidents (like "more reported incidents", "fewer
+    reported incidents"). Never describe an area as safe, dangerous, risky, or similar verbiage. 
+    - Describe precincts with seasonal_ratio above 1 as rising and below 1 as falling. Treat 
+    ratios between 0.95 to 1.05 as roughly flat. 
+    - Do not describe ranges or compare precincts beyond what the rows directly show. 
+    - If row has note, include what it says when mentioning that precinct. 
+    - Must be under 200 words without lists!
+""")
+
 def numbersIn(text):
     return {
         float(m.replace(",", "")) for m in NUM_PATTERN.findall(text)
@@ -24,43 +39,28 @@ def validate(summary, csvTextContents):
     allowed = numbersIn(csvTextContents) | ALLOWED_EXTRA # union from row numbers + allowed extras found in data
     return sorted(numberIn for numberIn in numbersIn(summary) if numberIn not in allowed)
 
-def buildPrompt(csvTextContents, monthName):
-    PROMPT = dedent("""\
-    Below are fifteen rows of NYC police precinct crime data for {month} that
-    is average over 2022 to 2024. 
+def buildUserPrompt(csvTextContents, monthName):
+    USER_PROMPT = dedent("""\
+    Below are fifteen rows of NYC police precinct crime data for {month}, averaged 
+    over 2022 to 2024. Summarize where reported incidents are higher and lower this 
+    month.
 
     Columns available to you: 
-    - list (which ranking row came from)
+    - list: which ranking the row came from (note that a precinct can appear in more than one)
     - precinct
     - avg_incidents
     - city_share_pct
-    - seasonal_ratio (above 1 tells you that incidents rise in this month)
-    - avg_persons 
-    - avg_property
-    - note
-    
-    Note: other crime types if not from persons or property make up the rest so that they 
-    do not sum to avg_incidents
-
-    Additionally, a precinct can appear under more than one list and there might be a 
-    precinct that isn't necessarily a safe neighborhood due to low population, like precinct 22
-    
-    Write just a brief (under 200 words) and tourist friendly summary of where incidents are 
-    higher and lower this month. Use ONLY values that appear verbatim in data and copy that exactly
-    (DO NOT round, compute, or add figures of your own)
-
-    Describe precincts with seasonal_ratio above 1 as rising and below 1 as falling, and treat ratios between 0.95 and 1.05 as roughly flat.
-    Never describe an area as safe, dangerous, risky, or similar. Describe it only in terms of reported incidents (for example, "more reported incidents" or "fewer reported incidents").
-    Do not describe ranges or compare precincts beyond what the rows directly show.
+    - seasonal_ratio: above 1 means incidents rise in this month
+    - avg_persons, avg_property: average crimes against persons and against property. Other crime types make up the rest and are excluded from avg_incidents sum
+    - note: context about precinct, when there is any
 
     {csvContent}
     """)
 
-    return PROMPT.format(month=monthName, csvContent=csvTextContents)
+    return USER_PROMPT.format(month=monthName, csvContent=csvTextContents)
 
 def generateSummary(csvTextContents, monthName, retries=3):
     groqClient = Groq()
-    prompt = buildPrompt(csvTextContents, monthName)
 
     for attempt in range(retries):
         llmResponse = groqClient.chat.completions.create(
@@ -68,7 +68,10 @@ def generateSummary(csvTextContents, monthName, retries=3):
             max_completion_tokens=1500, # 100 tokens = 75 words and 200 words is about 300 tokens (but reasoning counts as "silent" tokens too so it may consume more therefore * 5 should be plenty)
             temperature=0,
             reasoning_effort="low",
-            messages=[{"role": "user", "content": prompt}],
+            messages=[
+                {"role": "system", "content": SYSTEM_PROMPT},
+                {"role": "user", "content": buildUserPrompt(csvTextContents, monthName)},
+            ],
         )
 
         responseAsText = (llmResponse.choices[0].message.content or "").strip()
