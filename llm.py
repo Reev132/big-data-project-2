@@ -25,6 +25,8 @@ SYSTEM_PROMPT = dedent("""\
       seasonal change.
     - Do not describe ranges, rank precincts against each other, or compare them beyond 
     what rows directly show (no "close behind", "far above", etc.)
+    - Do not explain what a seasonal ratio means or mention the number 1 as a
+    threshold. Describe direction only with the trend wording.
     - If row has note, include what it says when mentioning that precinct. 
     - Refer to columns in plain words ("seasonal ratio", "average incidents") and never 
     by raw column name from CSV
@@ -68,16 +70,18 @@ def buildUserPrompt(csvTextContents, monthName):
 def generateSummary(csvTextContents, monthName, retries=3):
     groqClient = Groq()
 
+    messages = [
+                {"role": "system", "content": SYSTEM_PROMPT},
+                {"role": "user", "content": buildUserPrompt(csvTextContents, monthName)},
+    ]
+
     for attempt in range(retries):
         llmResponse = groqClient.chat.completions.create(
             model=MODEL, 
             max_completion_tokens=1500, # 100 tokens = 75 words and 200 words is about 300 tokens (but reasoning counts as "silent" tokens too so it may consume more therefore * 5 should be plenty)
             temperature=0,
             reasoning_effort="low",
-            messages=[
-                {"role": "system", "content": SYSTEM_PROMPT},
-                {"role": "user", "content": buildUserPrompt(csvTextContents, monthName)},
-            ],
+            messages=messages,
         )
 
         responseAsText = (llmResponse.choices[0].message.content or "").strip()
@@ -86,8 +90,14 @@ def generateSummary(csvTextContents, monthName, retries=3):
         if responseAsText and not badNumbers:
             return responseAsText
 
+        print(f"Attempt {attempt + 1}: rejected, numbers not in the data: {badNumbers}")
+        print(responseAsText) # sample text from response
+
         if not responseAsText:
-            print(f"Attempt {attempt + 1}: empty response (finish_reason={llmResponse.choices[0].finish_reason})")
+            messages = messages + [
+                {"role": "assistant", "content": responseAsText},
+                {"role": "user", "content": f"That summary used numbers that are not in the data: {badNumbers}. Rewrite it using only values from the rows."},
+            ]
         else:
             print(f"Attempt {attempt + 1}: rejected, numbers not in the data: {badNumbers}")
     
