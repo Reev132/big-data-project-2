@@ -3,3 +3,6 @@ pandas<3
 pyarrow
 requests
 tqdm
+groq
+tabulate
+openai
