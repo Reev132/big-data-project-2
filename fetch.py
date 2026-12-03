@@ -1,6 +1,7 @@
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass
 from datetime import datetime 
+from dotenv import load_dotenv
 from pathlib import Path
 from requests import Session 
 from requests.adapters import HTTPAdapter
@@ -12,6 +13,8 @@ import os
 import pyarrow as pa
 import pyarrow.parquet as pq
 import time 
+
+load_dotenv()
 
 APP_TOKEN = os.getenv("NYC_OPEN_DATA_APP_TOKEN")
 
