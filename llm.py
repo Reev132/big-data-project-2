@@ -5,14 +5,14 @@ from groq import Groq
 from openai import OpenAI
 from textwrap import dedent
 
-MODEL = os.getenv("GROQ_MODEL")
+MODEL = os.getenv("GROQ_MAIN_MODEL")
 
 if not MODEL: 
-    raise ValueError("GROQ_MODEL is not set")
+    raise ValueError("GROQ_MAIN_MODEL is not set")
 
-BACKUP_MODEL = os.getenv("OPENROUTER_MODEL")
+BACKUP_MODEL = os.getenv("OPENROUTER_MAIN_MODEL")
 if not BACKUP_MODEL: 
-    raise ValueError("OPENROUTER_MODEL is not set")
+    raise ValueError("OPENROUTER_MAIN_MODEL is not set")
 
 ALLOWED_EXTRA = {2022.0, 2023.0, 2024.0} # from upstream data
 MAX_WORDS = 200
