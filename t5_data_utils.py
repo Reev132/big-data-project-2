@@ -10,7 +10,7 @@ import pandas as pd
 import streamlit as st
 
 # Import stubs — swap these for real imports as teammates finish
-from task_stubs import (
+from t5_task_stubs import (
     get_monthly_outlook,
     search_hotels,
     get_best_months,

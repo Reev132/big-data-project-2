@@ -8,6 +8,8 @@ Two pages via st.tabs:
    Chat    plain-English assistant
    Map     hotel + attraction explorer
 """
+from dotenv import load_dotenv
+load_dotenv()
 
 import json
 import datetime
@@ -23,7 +25,7 @@ from t5_llm_utils  import (
     DECLINE_MESSAGE,
     REQUIRED_FIELDS,
 )
-from data_utils import fetch_all_data, build_data_context, build_sources
+from t5_data_utils import fetch_all_data, build_data_context, build_sources
 
 #  Page config 
 st.set_page_config(
