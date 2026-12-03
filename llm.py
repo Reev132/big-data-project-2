@@ -9,7 +9,7 @@ if not MODEL:
     raise ValueError("GROQ_MODEL is not set")
 
 ALLOWED_EXTRA = {2022.0, 2023.0, 2024.0, 3.0, 5.0, 15.0} # from upstream data
-NUM_PATTERN = re.compile(r"\d+(?:\.\d+)?")
+NUM_PATTERN = re.compile(r"\d+(?:,\d{3})*(?:\.\d+)?") # includes commas as well (from testing)
 
 SYSTEM_PROMPT = dedent("""\
     You need to write brief, tourist-friendly summaries of NYC police precinct data
@@ -17,8 +17,9 @@ SYSTEM_PROMPT = dedent("""\
     Rules:
     - Use ONLY values that appear verbatim in data provided and copy that exactly. Do not 
     round, compute, or add figures of your own.
-    - Describe areas only in terms of reported incidents (like "more reported incidents", "fewer
-    reported incidents"). Never describe an area as safe, dangerous, risky, or similar verbiage. 
+    - Use "more reported incidents" only for precincts in the most_incidents list and "fewer reported incidents" 
+    only for the fewest_incidents list. Never use them to describe seasonal direction; use the 
+    trend column's wording for that.
     - For each precinct's seasonal direction, use the wording in its trend column
       exactly. Do not derive your own from seasonal_ratio.
     - If every precinct in a list is "roughly flat", say that list shows little
@@ -30,6 +31,8 @@ SYSTEM_PROMPT = dedent("""\
     - If row has note, include what it says when mentioning that precinct. 
     - Refer to columns in plain words ("seasonal ratio", "average incidents") and never 
     by raw column name from CSV
+    - Only say a list shows little seasonal change if every row in that list has the
+    trend "roughly flat". Otherwise don't say it.
     - Must be under 200 words without lists!
 """)
 
