@@ -26,9 +26,15 @@ SYSTEM_PROMPT = dedent("""\
         - Describe seasonal direction only with the trend column's exact wording ("rising", "falling", 
         "roughly flat"), never with intensity words. Do not explain seasonal ratio or mention 1 as a 
         threshold.
-        - Give each precinct's trend, but group precincts that share a trend into one
-        clause (for example, "Precincts 14, 40 and 43 are roughly flat"). Never repeat
-        the trend phrase for each precinct separately.
+        - Begin each paragraph by naming its group in plain words: "The busiest
+        precincts", "The largest seasonal increase", or "The fewest reported incidents".
+        - In the sentence about a group's first precinct, state that precinct's own trend
+        as well. Group only the other precincts that share a trend.
+        - Say "more reported incidents" only about precincts in the busiest group. Say
+        "fewer reported incidents" only about precincts in the fewest group. Never use
+        either phrase for the largest seasonal increase group.
+        - Work a precinct's note into the sentence, for example "an area covering
+        Central Park, which has few residents". Do not write it as a fragment.
         - Say a group shows little seasonal change only if every row in it is "roughly flat".
         - For the first precinct in each group, write "Precinct <number> (<borough>)" and
         give its avg_incidents and its city_share_pct (as "X percent") in that same
@@ -61,6 +67,23 @@ def pairErrors(text, rows):
         errors += [(pid, n) for n in numbersIn(part) if n not in ok]
     return errors
 
+def segmentErrors(text, rows):
+    """Per-precinct checks: phrase-to-group match, and the lead precinct's trend."""
+    most = set(rows.loc[rows["list"] == "most_incidents", "precinct"])
+    fewest = set(rows.loc[rows["list"] == "fewest_incidents", "precinct"])
+    errors = []
+    for part in re.split(r"(?=Precinct \d+)", text)[1:]:
+        pid = int(re.match(r"Precinct (\d+)", part).group(1))
+        low = part.lower()
+        row = rows[rows["precinct"] == pid].iloc[0]
+        if "more reported incidents" in low and pid not in most:
+            errors.append(f"precinct {pid}: 'more reported incidents' but not in the busiest group")
+        if "fewer reported incidents" in low and pid not in fewest:
+            errors.append(f"precinct {pid}: 'fewer reported incidents' but not in the fewest group")
+        if row["avg_incidents"] in numbersIn(part) and row["trend"] not in low:
+            errors.append(f"precinct {pid}: trend '{row['trend']}' not stated")
+    return errors
+
 def findProblems(text, rows, csvText):
     """ 
     Checks to see if the text from LLM has errors that are not suitable to be a 
@@ -86,6 +109,8 @@ def findProblems(text, rows, csvText):
     if len(text.split()) > MAX_WORDS:
         issues.append(f"over {MAX_WORDS} words")
 
+    issues += segmentErrors(text, rows)
+    
     for _, r in rows[rows["note"] != ""].drop_duplicates("precinct").iterrows():
         key = r["note"].split(" (")[0]
         if re.search(rf"Precinct {r['precinct']}\b", text, re.I) and key.lower() not in text.lower():
