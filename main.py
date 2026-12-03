@@ -2,7 +2,7 @@ from classify import addCategory
 from clean import startClean
 from fetch import ensureDatasetAvailable, COMPLAINTS
 from spark import getSpark
-from summarize import buildNeighborhoodMonth, writeT1Summary, buildOutlook, pickLists, generateSummaryForMonth
+from summarize import buildNeighborhoodMonth, writeT1Summary, generateSummaryForMonth
 
 from pyspark.sql import functions as F
 from pyspark import StorageLevel

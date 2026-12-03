@@ -1,12 +1,18 @@
 import os
 import re
+
 from groq import Groq 
+from openai import OpenAI
 from textwrap import dedent
 
 MODEL = os.getenv("GROQ_MODEL")
 
 if not MODEL: 
     raise ValueError("GROQ_MODEL is not set")
+
+BACKUP_MODEL = os.getenv("OPENROUTER_MODEL")
+if not BACKUP_MODEL: 
+    raise ValueError("OPENROUTER_MODEL is not set")
 
 ALLOWED_EXTRA = {2022.0, 2023.0, 2024.0} # from upstream data
 MAX_WORDS = 200
@@ -110,7 +116,7 @@ def findProblems(text, rows, csvText):
         issues.append(f"over {MAX_WORDS} words")
 
     issues += segmentErrors(text, rows)
-    
+
     for _, r in rows[rows["note"] != ""].drop_duplicates("precinct").iterrows():
         key = r["note"].split(" (")[0]
         if re.search(rf"Precinct {r['precinct']}\b", text, re.I) and key.lower() not in text.lower():
@@ -151,6 +157,38 @@ def buildUserPrompt(csvTextContents, monthName):
 
     return USER_PROMPT.format(month=monthName, csvContent=csvTextContents)
 
+def callModel(messages):
+    """
+    Prioritizes Groq first but if Groq has transient issues (like server outage, maintenance, etc)
+    then we use OpenRouter as a backup in case with same model of course.
+    """
+    try:
+        resp = Groq().chat.completions.create(
+            model=MODEL, 
+            max_completion_tokens=1500,
+            temperature=0,
+            reasoning_effort="low",
+            messages=messages,
+        )
+        return resp.choices[0], "Groq"
+    
+    except Exception as e:
+        print(f"Groq failed ({type(e).__name__}); falling back to OpenRouter")
+        
+        client = OpenAI(
+            base_url="https://openrouter.ai/api/v1",
+            api_key=os.environ["OPENROUTER_API_KEY"]
+        )
+
+        resp = client.chat.completions.create(
+            model=BACKUP_MODEL,
+            max_tokens=1500,
+            temperature=0,
+            messages=messages,
+        )
+
+        return resp.choices[0], "OpenRouter"
+
 def generateSummary(rows, monthName, retries=3):
     csvText = rows.to_csv(index=False)
     groqClient = Groq()
@@ -160,14 +198,7 @@ def generateSummary(rows, monthName, retries=3):
     ]
 
     for attempt in range(retries):
-        resp = groqClient.chat.completions.create(
-            model=MODEL,
-            max_completion_tokens=1500,
-            temperature=0,
-            reasoning_effort="low",
-            messages=messages,
-        )
-        choice = resp.choices[0]
+        choice, provider = callModel(messages)
         text = (choice.message.content or "").strip()
 
         if text:
@@ -176,7 +207,7 @@ def generateSummary(rows, monthName, retries=3):
             issues = [f"empty response (finish_reason={choice.finish_reason})"]
 
         if not issues:
-            return text
+            return (text, provider)
 
         print(f"Attempt {attempt + 1} rejected: {issues}")
         print(text)
@@ -187,4 +218,4 @@ def generateSummary(rows, monthName, retries=3):
                 {"role": "user", "content": f"Rejected: {'; '.join(issues)}. Rewrite it fixing these and following all the rules."},
             ]
 
-    return None
+    return (None, None)
