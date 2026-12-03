@@ -26,9 +26,9 @@ SYSTEM_PROMPT = dedent("""\
         - Describe seasonal direction only with the trend column's exact wording ("rising", "falling", 
         "roughly flat"), never with intensity words. Do not explain seasonal ratio or mention 1 as a 
         threshold.
-        - State the trend for every precinct you name. Within a group, name the rising
-        precincts together, then the roughly flat ones, then the falling ones. Never
-        write "all X except Y".
+        - Give each precinct's trend, but group precincts that share a trend into one
+        clause (for example, "Precincts 14, 40 and 43 are roughly flat"). Never repeat
+        the trend phrase for each precinct separately.
         - Say a group shows little seasonal change only if every row in it is "roughly flat".
         - For the first precinct in each group, write "Precinct <number> (<borough>)" and
         give its avg_incidents and its city_share_pct (as "X percent") in that same
