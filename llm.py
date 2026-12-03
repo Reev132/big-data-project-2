@@ -72,6 +72,9 @@ def generateSummary(csvTextContents, monthName, retries=3):
         if responseAsText and not isResponseBad:
             return responseAsText
 
-        print(f"Attempt {attempt + 1}: numbers not in data and response valid? -> {isResponseBad}") 
+        if not responseAsText:
+            print(f"Attempt {attempt + 1}: empty response (finish_reason={llmResponse.choices[0].finish_reason})")
+        else:
+            print(f"Attempt {attempt + 1}: rejected, numbers not in the data: {badNumbers}")
     
     return None
