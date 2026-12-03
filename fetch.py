@@ -12,18 +12,32 @@ import json
 import os
 import pyarrow as pa
 import pyarrow.parquet as pq
+import threading
 import time 
 
 load_dotenv()
 
 APP_TOKEN = os.getenv("NYC_OPEN_DATA_APP_TOKEN")
-
 if not APP_TOKEN:
     raise ValueError("NYC_OPEN_DATA_APP_TOKEN is not set")
 
 DOMAIN = "https://data.cityofnewyork.us"
 
-URL = "https://data.cityofnewyork.us/resource/qgea-i56i.json"
+_lock, _last = threading.Lock(), 0.0
+
+def throttleRequest(): 
+    """ 
+    Makes any network request wait at least a second before sending it over the network (to ease on server)
+    """
+    global _last
+
+    with _lock:
+        wait = 1.0 - (time.time() - _last)
+
+        if wait > 0:
+            time.sleep(wait)
+        
+        _last = time.time()
 
 @dataclass(frozen=True)
 class Dataset: 
@@ -126,6 +140,7 @@ def fetchMonth(ds, start, end, bar, columns, schema):
                 "$offset": offset,
             }
 
+            throttleRequest()
             response = httpSession.get(ds.url, params=params, timeout=90)
             response.raise_for_status()
             page = response.json()
@@ -170,12 +185,14 @@ def rowsToTable(rows, columns, schema):
 
 
 def getColumns(ds):
+    throttleRequest()
     colRequest = httpSession.get(ds.columns_url, timeout=60)
     colRequest.raise_for_status()
     return [c["fieldName"] for c in colRequest.json() if not c["fieldName"].startswith(":")]
 
 
 def getExpectedCount(ds):
+    throttleRequest()
     countRequest = httpSession.get(ds.url, params={
         "$select": "count(*)",
         "$where": ds.whereClause(ds.start, ds.end),

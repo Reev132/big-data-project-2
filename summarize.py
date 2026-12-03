@@ -110,14 +110,6 @@ def buildOutlook(path, month):
     """ 
     Builds out an outlook for a particular month with its properties: three-year average + part of city
     total + ratio to precint average over all months. 
-
-    Order of operations here: 
-    1. Load out parquet (from neighbourhood_month.parquet) to which we keep precint + year + month + total + persons + property
-    2. Then we build out full table (densify) via doing cartesian product between precint, year, and month + zero-fill all
-    3. Then filtering for chosen month -> average each precint's total + persons + property across three years
-    4. all month average per precint
-    5. city percentage with chosen average of precint by summation of all precint average's
-    6. seasonal average via chosen month avg by all months average (NaN if 0 for all month avg to prevent divide by zero errors)
     
     Returns out after order of operations a dataframe with one row per precint 
     """
