@@ -67,9 +67,9 @@ def generateSummary(csvTextContents, monthName, retries=3):
         )
 
         responseAsText = (llmResponse.choices[0].message.content or "").strip()
-        isResponseBad = validate(responseAsText, csvTextContents)
+        badNumbers = validate(responseAsText, csvTextContents)
 
-        if responseAsText and not isResponseBad:
+        if responseAsText and not badNumbers:
             return responseAsText
 
         if not responseAsText:
