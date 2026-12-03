@@ -10,6 +10,33 @@ YEARS = [2022, 2023, 2024]
 MIN_ALL_MONTHS_AVG = 50
 MIN_FEWEST_AVG = 15 # this is because precinct 116 has all-month avg of 9.0 (so we set a margin to get values between 10 and 26)
 
+
+"""
+precinct -> qualifiable NYC borough name
+Map: https://hub.arcgis.com/maps/c6777979b5024636b63f2736e74e4484/explore?location=40.669534%2C-73.760169%2C10
+NYPD abbrieviations (from map's legend needing to be translated): https://www.n2nov.net/nypdabbr.html
+"""
+
+MANHATTAN_SOUTH = {1, *range(5, 8), 9, 10, 13, 14, 17, 18}
+MANHATTAN_NORTH = {*range(19, 21), *range(22, 27), 28, 30, *range(32, 35)}
+BRONX = {*range(40, 51), 52}
+BROOKLYN_SOUTH = {*range(60, 64), *range(66, 73), 76, 78}
+BROOKLYN_NORTH = {73, 75, 77, 79, 81, 83, 84, 88, 90, 94}
+QUEENS_SOUTH = {*range(100, 103), *range(105, 108), 113}
+QUEENS_NORTH = {104, *range(108, 113), 114, 115}
+STATEN_ISLAND = range(120, 124)
+
+BOROUGHS = {
+    "Manhattan South": MANHATTAN_SOUTH,
+    "Manhattan North": MANHATTAN_NORTH,
+    "Bronx": BRONX,
+    "Brooklyn South": BROOKLYN_SOUTH,
+    "Brooklyn North": BROOKLYN_NORTH,
+    "Queens South": QUEENS_SOUTH,
+    "Queens North": QUEENS_NORTH,
+    "Staten Island": STATEN_ISLAND,
+}
+
 def buildNeighborhoodMonth(dataFrame):
     dataFrame = (
         dataFrame.withColumn("year", F.year("incident_ts"))
@@ -58,6 +85,19 @@ def writeT1Summary(log, cleanedDf, path="t1_summary.txt"):
     with open(path, "w") as f:
         f.write("\n".join(lines) + "\n")
 
+def borough(p):
+    """ 
+    From analyzing out the NYC Open Data API shape so that a 
+    precinct number from an LLM response points to a borough which 
+    is helpful as opposed to just a number that a tourist can't 
+    exactly understand 
+    """
+    for name, precincts in BOROUGHS.items():
+        if p in precincts:
+            return name
+    
+    return "Unknown"
+
 def buildOutlook(path, month):
     """ 
     Builds out an outlook for a particular month with its properties: three-year average + part of city
@@ -94,6 +134,8 @@ def buildOutlook(path, month):
     chosen["all_month_avg"] = df.groupby("precinct")["total_incidents"].sum() / (12 * len(YEARS))
     chosen["city_share_pct"] = 100 * chosen["avg_incidents"] / chosen["avg_incidents"].sum()
     chosen["seasonal_ratio"] = chosen["avg_incidents"] / chosen["all_month_avg"].replace(0, float("nan"))
+    chosen["low_volume"] = chosen["all_month_avg"] < MIN_FEWEST_AVG
+    chosen["borough"] = [borough(p) for p in chosen.index]
 
     return chosen.reset_index()
 
@@ -114,7 +156,8 @@ def pickLists(outlook):
         ignore_index=True
     )
 
-    rows = rows[["list", "precinct", "avg_incidents", "city_share_pct", "seasonal_ratio", "avg_persons", "avg_property"]]
+    rows = rows[["list", "precinct", "borough", "avg_incidents", "city_share_pct", "seasonal_ratio", "avg_persons", "avg_property"]]
+    rows["note"] = rows["precinct"].map({22: "Central Park (few residents)"}).fillna("")
 
     return rows.round({ 
         "avg_incidents": 1,

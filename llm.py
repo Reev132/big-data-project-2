@@ -37,6 +37,7 @@ def buildPrompt(csvTextContents, monthName):
     - seasonal_ratio (above 1 tells you that incidents rise in this month)
     - avg_persons 
     - avg_property
+    - note
     
     Note: other crime types if not from persons or property make up the rest so that they 
     do not sum to avg_incidents
@@ -47,6 +48,10 @@ def buildPrompt(csvTextContents, monthName):
     Write just a brief (under 200 words) and tourist friendly summary of where incidents are 
     higher and lower this month. Use ONLY values that appear verbatim in data and copy that exactly
     (DO NOT round, compute, or add figures of your own)
+
+    Describe precincts with seasonal_ratio above 1 as rising and below 1 as falling, and treat ratios between 0.95 and 1.05 as roughly flat.
+    Never describe an area as safe, dangerous, risky, or similar. Describe it only in terms of reported incidents (for example, "more reported incidents" or "fewer reported incidents").
+    Do not describe ranges or compare precincts beyond what the rows directly show.
 
     {csvContent}
     """)
@@ -61,7 +66,7 @@ def generateSummary(csvTextContents, monthName, retries=3):
         llmResponse = groqClient.chat.completions.create(
             model=MODEL, 
             max_completion_tokens=1500, # 100 tokens = 75 words and 200 words is about 300 tokens (but reasoning counts as "silent" tokens too so it may consume more therefore * 5 should be plenty)
-            temperature=0.1,
+            temperature=0,
             reasoning_effort="low",
             messages=[{"role": "user", "content": prompt}],
         )
