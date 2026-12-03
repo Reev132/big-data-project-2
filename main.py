@@ -2,7 +2,7 @@ from classify import addCategory
 from clean import startClean
 from fetch import ensureDatasetAvailable, COMPLAINTS
 from spark import getSpark
-from summarize import buildNeighborhoodMonth, writeT1Summary, buildOutlook, pickLists
+from summarize import buildNeighborhoodMonth, writeT1Summary, buildOutlook, pickLists, generateSummaryForMonth
 
 from pyspark.sql import functions as F
 from pyspark import StorageLevel
@@ -30,5 +30,5 @@ if __name__ == "__main__":
     cleanDf.unpersist()
     sparkInstance.stop()
     
-    full = buildOutlook("neighbourhood_month.parquet", 7)
-    print(pickLists(full)[lambda d: d["list"] == "fewest_incidents"])
+    for m in (7, 12):
+        generateSummaryForMonth(m)

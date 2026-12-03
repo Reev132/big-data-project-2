@@ -1,4 +1,7 @@
+from llm import generateSummary
 from pyspark.sql import Window, functions as F
+
+import calendar
 import pandas as pd 
 
 KEYS = ["precinct", "year", "month"]
@@ -120,3 +123,30 @@ def pickLists(outlook):
         "avg_persons": 1,
         "avg_property": 1
     })
+
+def generateSummaryForMonth(month, src="neighbourhood_month.parquet"):
+    """ 
+    Writes out the outlook table for a selected calendar month and writes
+    two files: 
+     - t2_outlook_<month>.csv -> shows every precinct and its 2022-2024 avg for the month, percentage of city total, and seasonal ratio
+     - t2_summary_<month>.md -> LLM-written tourist summary + fifteen row table (top 5 largest and smallest incidents + top 5 via seasonal increase)
+    
+    If we have repeated failures, then tourist summary can't be included; therefore, table kept instead
+    """
+
+    name = calendar.month_name[month]
+    outlookTable = buildOutlook(src, month)
+    outlookTableRowsForLLM = pickLists(outlookTable)
+
+    outlookTable.round(2).to_csv(f"t2_outlook_{name.lower()}.csv", index=False)
+    generatedSummary = generateSummary(outlookTableRowsForLLM.to_csv(index=False), name)
+
+    with open(f"t2_summary_{name.lower()}.md", "w") as f: 
+        f.write(f"# {name} outlook (2022-2024 average)\n\n")
+
+        if generatedSummary:
+            f.write(generatedSummary + "\n\n")
+        else: 
+            print("Failed to generate summary therefore table only!")
+        
+        f.write(outlookTableRowsForLLM.to_markdown(index=False) + "\n")
