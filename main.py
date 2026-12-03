@@ -2,7 +2,7 @@ from classify import addCategory
 from clean import startClean
 from fetch import ensureDatasetAvailable, COMPLAINTS
 from spark import getSpark
-from summarize import buildNeighborhoodMonth, writeT1Summary
+from summarize import buildNeighborhoodMonth, writeT1Summary, buildOutlook, pickLists
 
 from pyspark.sql import functions as F
 from pyspark import StorageLevel
@@ -10,7 +10,7 @@ import pyarrow.parquet as pq
 import pyarrow.compute as pc
 import re 
 
-if __name__ == "__main__":
+if __name__ == "__main__":   
     ensureDatasetAvailable(COMPLAINTS)
 
     sparkInstance = getSpark()
@@ -29,3 +29,6 @@ if __name__ == "__main__":
 
     cleanDf.unpersist()
     sparkInstance.stop()
+    
+    full = buildOutlook("neighbourhood_month.parquet", 7)
+    print(pickLists(full)[lambda d: d["list"] == "fewest_incidents"])

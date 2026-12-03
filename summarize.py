@@ -5,6 +5,7 @@ KEYS = ["precinct", "year", "month"]
 
 YEARS = [2022, 2023, 2024]
 MIN_ALL_MONTHS_AVG = 50
+MIN_FEWEST_AVG = 15 # this is because precinct 116 has all-month avg of 9.0 (so we set a margin to get values between 10 and 26)
 
 def buildNeighborhoodMonth(dataFrame):
     dataFrame = (
@@ -73,21 +74,21 @@ def buildOutlook(path, month):
     df = pd.read_parquet(path)[["precinct", "year", "month", "total_incidents", "persons", "property"]]
 
     grid = pd.MultiIndex.from_product(
-        [sorted(df["precint"].unique()), YEARS, range(1, 13)],
-        names=["precint", "year", "month"]
+        [sorted(df["precinct"].unique()), YEARS, range(1, 13)],
+        names=["precinct", "year", "month"]
     )
 
-    df = df.set_index(["precint", "year", "month"]).reindex(grid, fill_value=0).reset_index()
+    df = df.set_index(["precinct", "year", "month"]).reindex(grid, fill_value=0).reset_index()
 
     chosen = ( 
         df[df["month"] == month]
-        .groupBy("precint")[["total_incidents", "avg_persons", "avg_property"]]
+        .groupby("precinct")[["total_incidents", "persons", "property"]]
         .sum() / len(YEARS)
     )
 
     chosen.columns = ["avg_incidents", "avg_persons", "avg_property"]
 
-    chosen["all_month_avg"] = df.groupBy("precinct")["total_incidents"].sum() / (12 * len(YEARS))
+    chosen["all_month_avg"] = df.groupby("precinct")["total_incidents"].sum() / (12 * len(YEARS))
     chosen["city_share_pct"] = 100 * chosen["avg_incidents"] / chosen["avg_incidents"].sum()
     chosen["seasonal_ratio"] = chosen["avg_incidents"] / chosen["all_month_avg"].replace(0, float("nan"))
 
@@ -99,18 +100,18 @@ def pickLists(outlook):
     more than one time; therefore, rows have an identifier that tells where it came from
     """
 
-    steady = outlook[outlook["all_month_avg"] >= MIN_ALL_MONTH_AVG]
-
+    steady = outlook[outlook["all_month_avg"] >= MIN_ALL_MONTHS_AVG]
+    real = outlook[outlook["all_month_avg"] >= MIN_FEWEST_AVG]
     rows = pd.concat(
         [
             outlook.nlargest(5, "avg_incidents").assign(list="most_incidents"),
             steady.nlargest(5, "seasonal_ratio").assign(list="largest_seasonal_increase"),
-            outlook.nsmallest(5, "avg_incidents").assign(list="fewest_incidents")
-        ],
+            real.nsmallest(5, "avg_incidents").assign(list="fewest_incidents"),
+        ], 
         ignore_index=True
     )
 
-    rows = rows[["list", "precint", "avg_incidents", "city_share_pct", "seasonal_ratio", "avg_persons", "avg_property"]]
+    rows = rows[["list", "precinct", "avg_incidents", "city_share_pct", "seasonal_ratio", "avg_persons", "avg_property"]]
 
     return rows.round({ 
         "avg_incidents": 1,
