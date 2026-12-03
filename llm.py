@@ -1,9 +1,13 @@
 import os
 import re
 
+from dotenv import load_dotenv
 from groq import Groq 
 from openai import OpenAI
 from textwrap import dedent
+
+
+load_dotenv() 
 
 MODEL = os.getenv("GROQ_MAIN_MODEL")
 
