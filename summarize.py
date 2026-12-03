@@ -193,7 +193,7 @@ def generateSummaryForMonth(month, src="neighbourhood_month.parquet"):
     outlookTableRowsForLLM = pickLists(outlookTable)
 
     outlookTable.round(2).to_csv(f"t2_outlook_{name.lower()}.csv", index=False)
-    generatedSummary = generateSummary(outlookTableRowsForLLM.to_csv(index=False), name)
+    generatedSummary = generateSummary(outlookTableRowsForLLM, name)
 
     with open(f"t2_summary_{name.lower()}.md", "w") as f: 
         f.write(f"# {name} outlook (2022-2024 average)\n\n")

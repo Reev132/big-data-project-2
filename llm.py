@@ -8,42 +8,90 @@ MODEL = os.getenv("GROQ_MODEL")
 if not MODEL: 
     raise ValueError("GROQ_MODEL is not set")
 
-ALLOWED_EXTRA = {2022.0, 2023.0, 2024.0, 3.0, 5.0, 15.0} # from upstream data
+ALLOWED_EXTRA = {2022.0, 2023.0, 2024.0} # from upstream data
+MAX_WORDS = 200
 NUM_PATTERN = re.compile(r"\d+(?:,\d{3})*(?:\.\d+)?") # includes commas as well (from testing)
+BLOCKED_WORDS = ("safe", "danger", "risk", "slight", "sharp", "steady", "modest", "typically", "usually", "generally", "tend to")
 
 SYSTEM_PROMPT = dedent("""\
-    You need to write brief, tourist-friendly summaries of NYC police precinct data
+    You write brief, tourist-friendly summaries of NYC police precinct data
 
     Rules:
-    - Use ONLY values that appear verbatim in data provided and copy that exactly. Do not 
-    round, compute, or add figures of your own.
-    - Use "more reported incidents" only for precincts in the most_incidents list and "fewer reported incidents" 
-    only for the fewest_incidents list. Never use them to describe seasonal direction; use the 
-    trend column's wording for that.
-    - For each precinct's seasonal direction, use the wording in its trend column
-      exactly. Do not derive your own from seasonal_ratio.
-    - If every precinct in a list is "roughly flat", say that list shows little
-      seasonal change.
-    - Do not describe ranges, rank precincts against each other, or compare them beyond 
-    what rows directly show (no "close behind", "far above", etc.)
-    - Do not explain what a seasonal ratio means or mention the number 1 as a
-    threshold. Describe direction only with the trend wording.
-    - If row has note, include what it says when mentioning that precinct. 
-    - Refer to columns in plain words ("seasonal ratio", "average incidents") and never 
-    by raw column name from CSV
-    - Only say a list shows little seasonal change if every row in that list has the
-    trend "roughly flat". Otherwise don't say it.
-    - For the first two precincts in each list, write "Precinct <number> (<borough>)"
-    and give its avg_incidents, copied exactly. For the busiest precinct, also give
-    its city_share_pct. Mention any other precincts by number and trend only.
-    - When describing a list, group precincts by trend: name the rising ones together,
-    then the roughly flat ones, then the falling ones. Never write "all X except Y".
-    - Do not add intensity words to a trend. Use only "rising", "falling", or
-    "roughly flat", never "slight", "sharp", "steady", "sharply", or "modest".
-    - State averages as facts about this month ("have the most reported incidents
-    this month"). Do not use "typically", "usually", "generally", or "tend to".
-    - Must be under 200 words without lists!
+        - Use ONLY values that appear verbatim in the data. Copy them exactly. Do not round, compute, 
+        or add figures of your own.
+        - Cover three groups, in this order, calling them "the busiest precincts", "the largest seasonal increase"
+        and "the fewest reported incidents". Never use the raw list names from the data.
+        - Say "more reported incidents" only for the busiest precincts and "fewer reported incidents" 
+        only for the fewest. Never use them for seasonal direction.
+        - Describe seasonal direction only with the trend column's exact wording ("rising", "falling", 
+        "roughly flat"), never with intensity words. Do not explain seasonal ratio or mention 1 as a 
+        threshold.
+        - State the trend for every precinct you name. Within a group, name the rising
+        precincts together, then the roughly flat ones, then the falling ones. Never
+        write "all X except Y".
+        - Say a group shows little seasonal change only if every row in it is "roughly flat".
+        - For the first precinct in each group, write "Precinct <number> (<borough>)" and
+        give its avg_incidents and its city_share_pct (as "X percent") in that same
+        sentence. Mention every other precinct by number and trend only.
+        - Always include a precinct's note when you mention that precinct.
+        - Do not rank, compare, or give ranges beyond what the rows show.
+        - State figures as facts about this month. Never use "typically", "usually",
+        "generally" or "tend to".
+        - Never describe an area as safe, dangerous, or risky. Describe areas only in
+        terms of reported incidents.
+        - Start each group with a sentence that names a real precinct. Do not open with
+        a sentence that only restates the group's name.
+        - Plain prose, no lists, under 150 words.
 """)
+
+def pairErrors(text, rows):
+    """
+    Numbers that sit next to 'Precinct N' but belong to a different row.
+    """
+    ids = {float(p) for p in rows["precinct"]}
+    cols = ["avg_incidents", "city_share_pct", "seasonal_ratio", "avg_persons", "avg_property"]
+    errors = []
+    for part in re.split(r"(?=Precinct \d+)", text, flags=re.I)[1:]:
+        pid = int(re.match(r"Precinct (\d+)", part, re.I).group(1))
+        match = rows[rows["precinct"] == pid]
+        if match.empty:
+            errors.append((pid, "not in data"))
+            continue
+        ok = ids | ALLOWED_EXTRA | {float(v) for v in match.iloc[0][cols]}
+        errors += [(pid, n) for n in numbersIn(part) if n not in ok]
+    return errors
+
+def findProblems(text, rows, csvText):
+    """ 
+    Checks to see if the text from LLM has errors that are not suitable to be a 
+    tourist summary
+    """
+    issues = []
+
+    bad = validate(text, csvText)
+    if bad:
+        issues.append(f"numbers not in the data: {bad}")
+
+    pairs = pairErrors(text, rows)
+    if pairs:
+        issues.append(f"numbers attached to the wrong precinct (precinct, number): {pairs}")
+
+    words = [w for w in BLOCKED_WORDS if w in text.lower()]
+    if words:
+        issues.append(f"banned words: {words}")
+
+    if "_" in text:
+        issues.append("raw list or column names used (underscores)")
+
+    if len(text.split()) > MAX_WORDS:
+        issues.append(f"over {MAX_WORDS} words")
+
+    for _, r in rows[rows["note"] != ""].drop_duplicates("precinct").iterrows():
+        key = r["note"].split(" (")[0]
+        if re.search(rf"Precinct {r['precinct']}\b", text, re.I) and key.lower() not in text.lower():
+            issues.append(f"mentions precinct {r['precinct']} without its note ({key})")
+
+    return issues
 
 def numbersIn(text):
     return {
@@ -51,12 +99,11 @@ def numbersIn(text):
     }
 
 def validate(summary, csvTextContents):
-    """ 
-    Presents numbers in summary that don't appear in csv rows sent 
     """
-
-    allowed = numbersIn(csvTextContents) | ALLOWED_EXTRA # union from row numbers + allowed extras found in data
-    return sorted(numberIn for numberIn in numbersIn(summary) if numberIn not in allowed)
+    Return numbers in the summary that don't appear in the rows sent.
+    """
+    allowed = numbersIn(csvTextContents) | ALLOWED_EXTRA
+    return sorted(numbersIn(summary) - allowed)
 
 def buildUserPrompt(csvTextContents, monthName):
     USER_PROMPT = dedent("""\
@@ -79,38 +126,40 @@ def buildUserPrompt(csvTextContents, monthName):
 
     return USER_PROMPT.format(month=monthName, csvContent=csvTextContents)
 
-def generateSummary(csvTextContents, monthName, retries=3):
+def generateSummary(rows, monthName, retries=3):
+    csvText = rows.to_csv(index=False)
     groqClient = Groq()
-
     messages = [
-                {"role": "system", "content": SYSTEM_PROMPT},
-                {"role": "user", "content": buildUserPrompt(csvTextContents, monthName)},
+        {"role": "system", "content": SYSTEM_PROMPT},
+        {"role": "user", "content": buildUserPrompt(csvText, monthName)},
     ]
 
     for attempt in range(retries):
-        llmResponse = groqClient.chat.completions.create(
-            model=MODEL, 
-            max_completion_tokens=1500, # 100 tokens = 75 words and 200 words is about 300 tokens (but reasoning counts as "silent" tokens too so it may consume more therefore * 5 should be plenty)
+        resp = groqClient.chat.completions.create(
+            model=MODEL,
+            max_completion_tokens=1500,
             temperature=0,
             reasoning_effort="low",
             messages=messages,
         )
+        choice = resp.choices[0]
+        text = (choice.message.content or "").strip()
 
-        responseAsText = (llmResponse.choices[0].message.content or "").strip()
-        badNumbers = validate(responseAsText, csvTextContents)
-
-        if responseAsText and not badNumbers:
-            return responseAsText
-
-        print(f"Attempt {attempt + 1}: rejected, numbers not in the data: {badNumbers}")
-        print(responseAsText) # sample text from response
-
-        if not responseAsText:
-            messages = messages + [
-                {"role": "assistant", "content": responseAsText},
-                {"role": "user", "content": f"That summary used numbers that are not in the data: {badNumbers}. Rewrite it using only values from the rows."},
-            ]
+        if text:
+            issues = findProblems(text, rows, csvText)
         else:
-            print(f"Attempt {attempt + 1}: rejected, numbers not in the data: {badNumbers}")
-    
+            issues = [f"empty response (finish_reason={choice.finish_reason})"]
+
+        if not issues:
+            return text
+
+        print(f"Attempt {attempt + 1} rejected: {issues}")
+        print(text)
+
+        if text:
+            messages = messages + [
+                {"role": "assistant", "content": text},
+                {"role": "user", "content": f"Rejected: {'; '.join(issues)}. Rewrite it fixing these and following all the rules."},
+            ]
+
     return None
