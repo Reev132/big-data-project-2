@@ -44,9 +44,9 @@ def fetch_all_data(
     }
 
     try:
-        month_name = MONTH_NUMBER_TO_NAME.get(fields["month"])
+        month_name = MONTH_NUMBER_TO_NAME.get(month)
         if month_name is None:
-            raise ValueError(f"No outlook data available for month {fields['month']}. Available months: July and December.")
+            raise ValueError(f"No outlook data available for month {month}. Available months: July and December.")
         results["t2_outlook"] = pd.read_csv(f"t2_outlook_{month_name}.csv")
     except Exception as e:
         results["t2_outlook"] = None
@@ -84,15 +84,12 @@ def fetch_all_data(
 
     # Task 8 — read Zenna's pre-computed CSVs
     try:
-        results["t8_attractions"] = pd.read_csv(f"t8_attractions_{fields['month']}.csv")
-        results["t8_neighborhoods"] = pd.read_csv(f"t8_neighbourhoods_{fields['month']}.csv")
+        results["t8_attractions"], results["t8_neighborhoods"] = \
+            get_attractions_and_neighborhoods(month)
     except Exception as e:
         results["t8_attractions"]  = None
         results["t8_neighborhoods"] = None
         results["t8_error"]        = str(e)
-
-        results["fetched_at"] = datetime.datetime.now().isoformat()
-        return results
 
 
 # ── Format results as text for the LLM ───────────────────────────────────────
@@ -147,17 +144,17 @@ def build_sources(results: dict) -> str:
         from_cache   = hotels_df["from_cache"].iloc[0]
         retrieved_at = hotels_df["retrieved_at"].iloc[0]
         hotel_src = (
-            f"💾 Hotel prices: Xotelo API (**cached**, retrieved {retrieved_at})"
+            f"- Hotel prices: Xotelo API (**cached**, retrieved {retrieved_at})"
             if from_cache
-            else f"🌐 Hotel prices: Xotelo API (**live**, retrieved {retrieved_at})"
+            else f"- Hotel prices: Xotelo API (**live**, retrieved {retrieved_at})"
         )
     else:
-        hotel_src = "🏨 Hotel prices: unavailable"
+        hotel_src = "-Hotel prices: unavailable"
 
     return "\n".join([
-        f"🕐 Data assembled: {fetched}",
+        f"- Data assembled: {fetched}",
         hotel_src,
-        "📊 Incident data: NYC Open Data (2022–2024)",
-        "🌡️ Temperature data: city_temperature.csv",
-        "🗺️ Attractions: © OpenStreetMap contributors (ODbL)",
+        "- Incident data: NYC Open Data (2022–2024)",
+        "- Temperature data: city_temperature.csv",
+        "- Attractions: © OpenStreetMap contributors (ODbL)",
     ])
