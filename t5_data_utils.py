@@ -12,10 +12,9 @@ import streamlit as st
 # Import stubs — swap these for real imports as teammates finish
 from t5_task_stubs import (
     get_monthly_outlook,
-    search_hotels,
-    get_best_months,
     get_attractions_and_neighborhoods,
 )
+from hotels import hotel_search
 
 # When Brian shares his real module, replace the stub import above with:
 # from task6 import get_best_months
@@ -38,34 +37,54 @@ def fetch_all_data(
     """
     results = {}
 
+    # Task 2 — read Alen's pre-computed CSV
     try:
-        results["t2_outlook"] = get_monthly_outlook(month)
+        results["t2_outlook"] = pd.read_csv(f"t2_outlook_{fields['month']}.csv")
     except Exception as e:
         results["t2_outlook"] = None
-        results["t2_error"]   = str(e)
+        results["t2_error"]  = str(e)
 
+    # Task 4 — call Zenna's function directly
     try:
-        results["t4_hotels"] = search_hotels(check_in, nights, guests, max_price)
+        from datetime import date
+        check_in_date = date.fromisoformat(check_in)
+        raw_hotels = hotel_search(check_in_date, nights, guests, max_price)
+        rows = []
+        for h in raw_hotels:
+            rows.append({
+                "name":            h["name"],
+                "neighbourhood":   h["neighborhood"] or "Unknown",
+                "latitude":        h["coords"][1],
+                "longitude":       h["coords"][0],
+                "cheapest_site":   h["cheapest_rate"]["name"] if h["cheapest_rate"] else "N/A",
+                "price_per_night": h["cheapest_rate"]["rate"] if h["cheapest_rate"] else 0,
+                "total_price":     h["total_price"],
+                "retrieved_at":    datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+                "from_cache":      False,
+            })
+        results["t4_hotels"] = pd.DataFrame(rows)
     except Exception as e:
         results["t4_hotels"] = None
         results["t4_error"]  = str(e)
 
+    # Task 6 — read Brian's pre-computed CSV
     try:
-        results["t6_months"] = get_best_months()
+        results["t6_months"] = pd.read_csv("t6_best_months.csv")
     except Exception as e:
         results["t6_months"] = None
         results["t6_error"]  = str(e)
 
+    # Task 8 — read Zenna's pre-computed CSVs
     try:
-        results["t8_attractions"], results["t8_neighborhoods"] = \
-            get_attractions_and_neighborhoods(month)
+        results["t8_attractions"] = pd.read_csv(f"t8_attractions_{fields['month']}.csv")
+        results["t8_neighborhoods"] = pd.read_csv(f"t8_neighbourhoods_{fields['month']}.csv")
     except Exception as e:
         results["t8_attractions"]  = None
         results["t8_neighborhoods"] = None
         results["t8_error"]        = str(e)
 
-    results["fetched_at"] = datetime.datetime.now().isoformat()
-    return results
+        results["fetched_at"] = datetime.datetime.now().isoformat()
+        return results
 
 
 # ── Format results as text for the LLM ───────────────────────────────────────
