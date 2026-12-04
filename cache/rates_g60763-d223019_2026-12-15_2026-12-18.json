@@ -1,0 +1,13 @@
+{
+  "chk_in": "2026-12-15",
+  "chk_out": "2026-12-18",
+  "currency": "USD",
+  "rates": [
+    {
+      "code": "Agoda",
+      "name": "Agoda.com",
+      "rate": 459,
+      "tax": null
+    }
+  ]
+}
