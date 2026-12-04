@@ -13,6 +13,7 @@ import time
 import requests
 from dotenv import load_dotenv
 load_dotenv()
+print("KEY LOADED:", os.environ.get("GROQ_API_KEY", "NOT FOUND"))
 
 # ── Config ──────────────────────────────────────────────────────────────────
 GROQ_ENDPOINT = "https://api.groq.com/openai/v1/chat/completions"
@@ -170,7 +171,7 @@ def generate_answer(user_question: str, data_context: str) -> str:
         {"role": "system", "content": _ANSWERER_SYSTEM},
         {"role": "user",   "content": user_msg},
     ]
-    return _groq_call(messages, max_tokens=800)
+    return _groq_call(messages, max_tokens=8000)
 
 
 # ── Step 4: Number-check ─────────────────────────────────────────────────────
