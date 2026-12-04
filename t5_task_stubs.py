@@ -87,33 +87,22 @@ def search_hotels(
 
 
 # ─────────────────────────────────────────────
-# TASK 6 — Brian  ✅ DONE — swap this stub out
-#                    once Brian shares his module
-# get_best_months() -> pd.DataFrame
+# TASK 6 — Brian  ✅ DONE -- real data from t6_best_months.csv
 #
 # Returns one row per month (1–12) with columns:
 #   month, avg_temp_f, temp_distance_from_70,
 #   avg_incidents, score, rank
 # ─────────────────────────────────────────────
 def get_best_months() -> pd.DataFrame:
-    """STUB — replace with Brian's real Task 6 function when ready."""
-    months = list(range(1, 13))
-    temps  = [34,37,46,57,67,76,82,80,72,61,50,38]
-    incidents = [1800,1650,1750,1900,2100,2300,2500,2450,2200,2000,1850,1700]
-    scores = [round(100 - abs(t - 70) * 1.5 - inc / 50, 1)
-              for t, inc in zip(temps, incidents)]
-    ranked = sorted(range(12), key=lambda i: scores[i], reverse=True)
-    ranks  = [0] * 12
-    for r, i in enumerate(ranked):
-        ranks[i] = r + 1
-    return pd.DataFrame({
-        "month":                  months,
-        "avg_temp_f":             temps,
-        "temp_distance_from_70":  [abs(t - 70) for t in temps],
-        "avg_incidents":          incidents,
-        "score":                  scores,
-        "rank":                   ranks,
-    })
+    """Real Task 6 results (Brian): months ranked by comfort (70 F) and reported incidents per day.
+
+    Read from t6_best_months.csv, written by t6.py (rerun t6.py if the data or weights change).
+    NOTE: score is LOWER = better. Use "rank" (1 = best month) to pick the top months.
+    """
+    df = pd.read_csv("t6_best_months.csv")
+    df = df.rename(columns={"temp_distance": "temp_distance_from_70"})
+    # Best month first (rank 1)
+    return df.sort_values("rank").reset_index(drop=True)
 
 
 # ─────────────────────────────────────────────
