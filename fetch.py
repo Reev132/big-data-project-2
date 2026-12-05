@@ -199,7 +199,7 @@ def checkIfStale(ds, path="retrieved_at.json"):
 
     return False
     
-def downloadDataset(ds, threads):
+def downloadDataset(ds, threads=2):
     """ 
     downloads out the NYC Socrata dataset where we check to see if we have raw data already downloaded
     to which we then check if it is stale and that downloads it fresh again or it falls through and 
@@ -237,7 +237,7 @@ def downloadDataset(ds, threads):
 
     with tqdm(total=expected, unit="rows", unit_scale=True) as bar, ThreadPoolExecutor(max_workers=threads) as pool:
         futures = [
-            pool.submit(fetchMonth, ds, start, eend, bar, columns, schema, needRefresh)
+            pool.submit(fetchMonth, ds, start, end, bar, columns, schema, needRefresh)
             for start, end in monthRanges(ds.start, ds.end)
         ]
 
