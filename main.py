@@ -2,7 +2,7 @@ from classify import addCategory
 from clean import startClean
 from fetch import downloadDataset, COMPLAINTS
 from spark import getSpark
-from summarize import buildNeighborhoodMonth, writeT1Summary, generateSummaryForMonth
+from summarize import buildPrecinctMonth, writeT1Summary, generateSummaryForMonth
 
 from pyspark.sql import functions as F
 from pyspark import StorageLevel
@@ -23,7 +23,7 @@ if __name__ == "__main__":
     cleanDf.count()
 
     classifiedDf = addCategory(cleanDf)
-    summary = buildNeighborhoodMonth(classifiedDf)
+    summary = buildPrecinctMonth(classifiedDf)
     summary.cache()
     summary.toPandas().to_parquet("neighbourhood_month.parquet", index=False)
 

@@ -37,7 +37,7 @@ BOROUGHS = {
     "Staten Island": STATEN_ISLAND,
 }
 
-def buildNeighborhoodMonth(dataFrame):
+def buildPrecinctMonth(dataFrame):
     dataFrame = (
         dataFrame.withColumn("year", F.year("incident_ts"))
         .withColumn("month", F.month("incident_ts"))
@@ -86,9 +86,7 @@ def writeT1Summary(log, cleanedDf, path="t1_summary.txt"):
         f.write("\n".join(lines) + "\n")
 
 def trend(r):
-    """ 
-    Computes a static trend for ranges below 0.95 and greater than 1.05
-    """
+    if pd.isna(r): return "unavailable"
     if r > 1.05: return "rising"
     if r < 0.95: return "falling"
     return "roughly flat"
@@ -107,13 +105,6 @@ def borough(p):
     return "Unknown"
 
 def buildOutlook(path, month):
-    """ 
-    Builds out an outlook for a particular month with its properties: three-year average + part of city
-    total + ratio to precint average over all months. 
-    
-    Returns out after order of operations a dataframe with one row per precint 
-    """
-
     df = pd.read_parquet(path)[["precinct", "year", "month", "total_incidents", "persons", "property"]]
 
     grid = pd.MultiIndex.from_product(
@@ -171,21 +162,15 @@ def pickLists(outlook):
     return rows
 
 def generateSummaryForMonth(month, src="neighbourhood_month.parquet"):
-    """ 
-    Writes out the outlook table for a selected calendar month and writes
-    two files: 
-     - t2_outlook_<month>.csv -> shows every precinct and its 2022-2024 avg for the month, percentage of city total, and seasonal ratio
-     - t2_summary_<month>.md -> LLM-written tourist summary + fifteen row table (top 5 largest and smallest incidents + top 5 via seasonal increase)
-    
-    If we have repeated failures, then tourist summary can't be included; therefore, table kept instead
-    """
+    if month not in range(1, 13):
+        raise ValueError("month must be between 1 and 12")
 
     name = calendar.month_name[month]
     outlookTable = buildOutlook(src, month)
-    outlookTableRowsForLLM = pickLists(outlookTable)
+    selectedRows = pickLists(outlookTable)
 
     outlookTable.round(2).to_csv(f"t2_outlook_{name.lower()}.csv", index=False)
-    generatedSummary, provider = generateSummary(outlookTableRowsForLLM, name)
+    generatedSummary, provider = generateSummary(selectedRows, name)
 
     with open(f"t2_summary_{name.lower()}.md", "w") as f: 
         f.write(f"# {name} outlook (2022-2024 average)\n\n")
@@ -195,6 +180,7 @@ def generateSummaryForMonth(month, src="neighbourhood_month.parquet"):
         else: 
             print("Failed to generate summary therefore table only!")
         
-        f.write(outlookTableRowsForLLM.to_markdown(index=False) + "\n\n")
+        f.write(selectedRows.to_markdown(index=False) + "\n\n")
 
-        f.write(f"_Summary brought to you by {provider}._")
+        if provider:
+            f.write(f"_Summary brought to you by {provider}._")
