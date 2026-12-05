@@ -12,7 +12,6 @@ import json
 import os
 import pyarrow as pa
 import pyarrow.parquet as pq
-import threading
 import time 
 
 load_dotenv()
@@ -23,33 +22,12 @@ if not APP_TOKEN:
 
 DOMAIN = "https://data.cityofnewyork.us"
 
-_lock, _last = threading.Lock(), 0.0
-
-def throttleRequest(): 
-    """ 
-    Makes any network request wait at least a second before sending it over the network (to ease on server)
-    """
-    global _last
-
-    with _lock:
-        wait = 1.0 - (time.time() - _last)
-
-        if wait > 0:
-            time.sleep(wait)
-        
-        _last = time.time()
-
-def writeNetworkResponseRetrievalInfo(ds, path="retrieved_at.json"):
-    """ 
-    For caching purposes and as fetching this data set takes a LONG time, it is best
-    for us to speed up resource fetch and only do it if required.
-    """
-
+def saveRetrievalInfo(ds, path="retrieved_at.json"):
     dataChangedRequest = httpSession.head(ds.url, params={"$limit": 1}, timeout=30)
     dataChangedRequest.raise_for_status()
 
     retrievalInformation = { 
-        "dataset": ds.dataset_id,
+        "dataset": ds.datasetId,
         "retrieved_at": time.strftime("%Y-%m-%d %H:%M:%S"),
         "source_last_modified": dataChangedRequest.headers.get("Last-Modified"),
         "etag": dataChangedRequest.headers.get("ETag")
@@ -58,28 +36,28 @@ def writeNetworkResponseRetrievalInfo(ds, path="retrieved_at.json"):
     with open(path, "w") as jsonF:
         json.dump(retrievalInformation, jsonF, indent=4)
 
+
 @dataclass(frozen=True)
 class Dataset: 
     """ 
-    Since we're going to be using another dataset, figured I'd make this configurable
-    in the sense that we're able to use one dataset and the other without hardcoding 
-    anything.
+    Helps retain dataset-specific settings together so that we're not writing more code 
+    for each dataset we might want to download
     """
-    dataset_id: str
+    datasetId: str
     name: str
-    date_column: str
+    dateColumn: str
     start: datetime
     end: datetime
     order: str = ":id"
-    page_size: int = 10_000
+    pageSize: int = 10_000
 
     @property
     def url(self):
-        return f"{DOMAIN}/resource/{self.dataset_id}.json"
+        return f"{DOMAIN}/resource/{self.datasetId}.json"
 
     @property
     def columnsUrl(self):
-        return f"{DOMAIN}/api/views/{self.dataset_id}/columns.json"
+        return f"{DOMAIN}/api/views/{self.datasetId}/columns.json"
 
     @property
     def outDirectory(self):
@@ -87,16 +65,20 @@ class Dataset:
         d.mkdir(parents=True, exist_ok=True)
         return d
 
+    @property 
+    def retrievalInfoPath(self):
+        return self.outDirectory / "retrieved_at.json"
+    
     def whereClause(self, start, end):
         return (
-            f"{self.date_column} >= '{start.isoformat()}' "
-            f"AND {self.date_column} < '{end.isoformat()}'"
+            f"{self.dateColumn} >= '{start.isoformat()}' "
+            f"AND {self.dateColumn} < '{end.isoformat()}'"
         )
 
 COMPLAINTS = Dataset(
-    dataset_id="qgea-i56i",
+    datasetId="qgea-i56i",
     name="complaints",
-    date_column="cmplnt_fr_dt",
+    dateColumn="cmplnt_fr_dt",
     start=datetime(2022, 1, 1),
     end=datetime(2025, 1, 1),
 )
@@ -113,50 +95,40 @@ retries = Retry(
 
 httpSession.mount('https://', HTTPAdapter(max_retries=retries))
 
-DATE_COLUMN = "cmplnt_fr_dt"
-START_INCLUSIVE = datetime(2022, 1, 1)
-END_EXCLUSIVE = datetime(2025, 1, 1)
-
 def monthRanges(start, end):
-    """
-    Generate out the month ranges for data from a provided start and end date times
-    """
-    cur = start
-    while cur < end:
-        nxt = datetime(cur.year + (cur.month == 12), cur.month % 12 + 1, 1)
-        yield cur, min(nxt, end)
-        cur = nxt
+    currentDate = start
 
+    while currentDate < end:
+        nextDate = datetime(
+            currentDate.year + (currentDate.month == 12), 
+            currentDate.month % 12 + 1,
+            1
+        )
 
-def fetchMonth(ds, start, end, bar, columns, schema):
-    """ 
-    Download one month, paging with $limit/$offset, and write it straight to its own
-    Parquet file. 
-    
-    Returns only the row count, so no rows pile up in memory.
-    """
-    
+        yield currentDate, min(nextDate, end)
+        currentDate = nextDate
+
+def fetchMonth(ds, start, end, bar, columns, schema, force=False):    
     path = ds.outDirectory / f"{start:%Y-%m}.parquet"
 
-    if path.exists():
+    if path.exists() and not force:
         n = pq.ParquetFile(path).metadata.num_rows
         bar.update(n)
         return start, n
 
     where = ds.whereClause(start, end)
-    tmp = path.with_suffix(".tmp")
-    offset, n = 0, 0
+    tmpPath = path.with_suffix(".tmp")
+    offset, n= 0, 0
 
-    with pq.ParquetWriter(tmp, schema) as writer:
+    with pq.ParquetWriter(tmpPath, schema) as writer:
         while True:
             params = {
                 "$where": where,
                 "$order": ds.order,
-                "$limit": ds.page_size,
+                "$limit": ds.pageSize,
                 "$offset": offset,
             }
 
-            throttleRequest()
             response = httpSession.get(ds.url, params=params, timeout=90)
             response.raise_for_status()
             page = response.json()
@@ -167,31 +139,22 @@ def fetchMonth(ds, start, end, bar, columns, schema):
             n += len(page)
             bar.update(len(page))
 
-            if len(page) < ds.page_size:
+            if len(page) < ds.pageSize:
                 break
             
-            offset += ds.page_size
+            offset += ds.pageSize
 
-    os.replace(tmp, path)
+    os.replace(tmpPath, path)
     return start, n
 
-
 def clean(value):
-    """ 
-    Cleanup for JSON to be either a string or none (parquet pre-processing)
-    """
     if value is None:
         return None
     if isinstance(value, (dict, list)):
         return json.dumps(value)
     return str(value)
 
-
-def rowsToTable(rows, columns, schema):
-    """ 
-    Takes in cleaned up JSON rows and column into a PyArrow Table object
-    """
-    
+def rowsToTable(rows, columns, schema):    
     arrays = [
         pa.array([clean(r.get(c)) for r in rows], type=pa.string())
         for c in columns
@@ -199,16 +162,12 @@ def rowsToTable(rows, columns, schema):
 
     return pa.Table.from_arrays(arrays, schema=schema)
 
-
 def getColumns(ds):
-    throttleRequest()
     colRequest = httpSession.get(ds.columnsUrl, timeout=60)
     colRequest.raise_for_status()
     return [c["fieldName"] for c in colRequest.json() if not c["fieldName"].startswith(":")]
 
-
 def getExpectedCount(ds):
-    throttleRequest()
     countRequest = httpSession.get(ds.url, params={
         "$select": "count(*)",
         "$where": ds.whereClause(ds.start, ds.end),
@@ -216,17 +175,70 @@ def getExpectedCount(ds):
     countRequest.raise_for_status()
     return int(countRequest.json()[0]["count"])
 
+def checkIfStale(ds, path="retrieved_at.json"):
+    if not os.path.exists(path):
+        print(f"{ds.name}: no retrieval information found")
+        return True
 
-def downloadDataset(ds, max_worker_threads):
+    with open(path) as retrievalJson:
+        savedMetadata = json.load(retrievalJson)
+
+    try:
+        stalenessCheckResponse = httpSession.head(ds.url, timeout=30)
+        stalenessCheckResponse.raise_for_status()
+    except Exception as e:
+        print(f"{ds.name}: failed to check for updates ({type(e).__name__})")
+        return None
+
+    currentLastModified = stalenessCheckResponse.headers.get("Last-Modified")
+    previousLastModified = savedMetadata.get("source_last_modified")
+
+    if currentLastModified != previousLastModified:
+        print(f"{ds.name}: source data has changed")
+        return True
+
+    return False
+    
+def downloadDataset(ds, threads):
+    """ 
+    downloads out the NYC Socrata dataset where we check to see if we have raw data already downloaded
+    to which we then check if it is stale and that downloads it fresh again or it falls through and 
+    skips.
+
+    If we are downloading, then we're parallizing the workload as from my discovery...it took a while 
+    for the entire dataset to download BUT if in a docker container, you're constrained by resources
+    so you can adjust worker threads to parallelize more of the downloading. 
+    """
+
+    expectedFiles = {f"{s:%Y-%m}.parquet" for s, _ in monthRanges(ds.start, ds.end)}
+    existingFiles = {p.name for p in ds.outDirectory.glob("*.parquet")}
+    
+    needRefresh = not expectedFiles <= existingFiles
+
+    if not needRefresh:
+        stale = checkIfStale(ds, ds.retrievalInfoPath)
+
+        if stale is None:
+            print(f"{ds.name}: unable to verify freshness, skipping download.")
+            return
+
+        needRefresh = stale
+
+        if not needRefresh:
+            print(f"{ds.name}: raw data found, skipping download.")
+            return
+
+        print(f"{ds.name}: raw data is stale, downloading again.")
+    
     columns = getColumns(ds)
     schema = pa.schema([(c, pa.string()) for c in columns])
     expected = getExpectedCount(ds)
     total = 0
 
-    with tqdm(total=expected, unit="rows", unit_scale=True) as bar, ThreadPoolExecutor(max_workers=max_worker_threads) as pool:
+    with tqdm(total=expected, unit="rows", unit_scale=True) as bar, ThreadPoolExecutor(max_workers=threads) as pool:
         futures = [
-            pool.submit(fetchMonth, ds, s, e, bar, columns, schema)
-            for s, e in monthRanges(ds.start, ds.end)
+            pool.submit(fetchMonth, ds, start, eend, bar, columns, schema, needRefresh)
+            for start, end in monthRanges(ds.start, ds.end)
         ]
 
         for future in as_completed(futures):
@@ -239,43 +251,5 @@ def downloadDataset(ds, max_worker_threads):
     if total != expected:
         raise RuntimeError(f"{ds.name} row count mismatch: expected {expected}, got {total}")
     
-    writeNetworkResponseRetrievalInfo(ds)
+    saveRetrievalInfo(ds, ds.retrievalInfoPath)
     return total
-
-def ensureDatasetIsNotStale(ds, path="retrieved_at.json"):
-    """
-    Check to ensure that network does not need to re-fetch data if we data did not change 
-    from upstream
-    """
-
-    if not os.path.exists(path):
-        print(f"{ds.name} did not have retrieval information saved")
-        return 
-    
-    with open(path) as retrievalJson:
-        saved = json.load(retrievalJson)
-    
-    try:
-        dataChangedRequest = httpSession.head(ds.url, params={"$limit": 1}, timeout=30)
-        dataChangedRequest.raise_for_status()
-    except Exception as e: 
-        print(f"{ds.name} failed to check source data changed because of {type(e).__name__}")
-        return
-    
-    current = dataChangedRequest.headers.get("Last-Modified")
-
-    if current != saved.get("source_last_modified"):
-        print(f"{ds.name} data changed where instead of {saved.get("source_last_modified")}, it is now {current}")
-    
-
-def ensureDatasetAvailable(ds, threads=2):
-    expected_files = {f"{s:%Y-%m}.parquet" for s, _ in monthRanges(ds.start, ds.end)}
-    existing = {p.name for p in ds.outDirectory.glob("*.parquet")}
-    
-    if expected_files <= existing:
-        print(f"{ds.name}: raw data found, skipping download.")
-        ensureDatasetIsNotStale(ds)
-        return
-    
-    downloadDataset(ds, threads)
-    writeNetworkResponseRetrievalInfo(ds)

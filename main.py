@@ -1,6 +1,6 @@
 from classify import addCategory
 from clean import startClean
-from fetch import ensureDatasetAvailable, COMPLAINTS
+from fetch import downloadDataset, COMPLAINTS
 from spark import getSpark
 from summarize import buildNeighborhoodMonth, writeT1Summary, generateSummaryForMonth
 
@@ -11,7 +11,7 @@ import pyarrow.compute as pc
 import re 
 
 if __name__ == "__main__":   
-    ensureDatasetAvailable(COMPLAINTS)
+    downloadDataset(COMPLAINTS)
 
     sparkInstance = getSpark()
     df = sparkInstance.read.parquet("raw/complaints").select(
