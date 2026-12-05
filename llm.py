@@ -6,7 +6,6 @@ from groq import Groq
 from openai import OpenAI
 from textwrap import dedent
 
-
 load_dotenv() 
 
 MODEL = os.getenv("GROQ_MAIN_MODEL")
@@ -19,7 +18,7 @@ if not BACKUP_MODEL:
     raise ValueError("OPENROUTER_MAIN_MODEL is not set")
 
 ALLOWED_EXTRA = {2022.0, 2023.0, 2024.0} # from upstream data
-MAX_WORDS = 200
+MAX_WORDS = 150
 NUM_PATTERN = re.compile(r"\d+(?:,\d{3})*(?:\.\d+)?") # includes commas as well (from testing)
 BLOCKED_WORDS = ("safe", "danger", "risk", "slight", "sharp", "steady", "modest", "typically", "usually", "generally", "tend to")
 
@@ -57,88 +56,7 @@ SYSTEM_PROMPT = dedent("""\
     use lists!
 """)
 
-def pairErrors(text, rows):
-    """
-    Numbers that sit next to 'Precinct N' but belong to a different row.
-    """
-    ids = {float(p) for p in rows["precinct"]}
-    cols = ["avg_incidents", "city_share_pct", "seasonal_ratio", "avg_persons", "avg_property"]
-    errors = []
-    for part in re.split(r"(?=Precinct \d+)", text, flags=re.I)[1:]:
-        pid = int(re.match(r"Precinct (\d+)", part, re.I).group(1))
-        match = rows[rows["precinct"] == pid]
-        if match.empty:
-            errors.append((pid, "not in data"))
-            continue
-        ok = ids | ALLOWED_EXTRA | {float(v) for v in match.iloc[0][cols]}
-        errors += [(pid, n) for n in numbersIn(part) if n not in ok]
-    return errors
-
-def segmentErrors(text, rows):
-    """Per-precinct checks: phrase-to-group match, and the lead precinct's trend."""
-    most = set(rows.loc[rows["list"] == "most_incidents", "precinct"])
-    fewest = set(rows.loc[rows["list"] == "fewest_incidents", "precinct"])
-    errors = []
-    for part in re.split(r"(?=Precinct \d+)", text)[1:]:
-        pid = int(re.match(r"Precinct (\d+)", part).group(1))
-        low = part.lower()
-        row = rows[rows["precinct"] == pid].iloc[0]
-        if "more reported incidents" in low and pid not in most:
-            errors.append(f"precinct {pid}: 'more reported incidents' but not in the busiest group")
-        if "fewer reported incidents" in low and pid not in fewest:
-            errors.append(f"precinct {pid}: 'fewer reported incidents' but not in the fewest group")
-        if row["avg_incidents"] in numbersIn(part) and row["trend"] not in low:
-            errors.append(f"precinct {pid}: trend '{row['trend']}' not stated")
-    return errors
-
-def findProblems(text, rows, csvText):
-    """ 
-    Checks to see if the text from LLM has errors that are not suitable to be a 
-    tourist summary
-    """
-    issues = []
-
-    bad = validate(text, csvText)
-    if bad:
-        issues.append(f"numbers not in the data: {bad}")
-
-    pairs = pairErrors(text, rows)
-    if pairs:
-        issues.append(f"numbers attached to the wrong precinct (precinct, number): {pairs}")
-
-    words = [w for w in BLOCKED_WORDS if w in text.lower()]
-    if words:
-        issues.append(f"banned words: {words}")
-
-    if "_" in text:
-        issues.append("raw list or column names used (underscores)")
-
-    if len(text.split()) > MAX_WORDS:
-        issues.append(f"over {MAX_WORDS} words")
-
-    issues += segmentErrors(text, rows)
-
-    for _, r in rows[rows["note"] != ""].drop_duplicates("precinct").iterrows():
-        key = r["note"].split(" (")[0]
-        if re.search(rf"Precinct {r['precinct']}\b", text, re.I) and key.lower() not in text.lower():
-            issues.append(f"mentions precinct {r['precinct']} without its note ({key})")
-
-    return issues
-
-def numbersIn(text):
-    return {
-        float(m.replace(",", "")) for m in NUM_PATTERN.findall(text)
-    }
-
-def validate(summary, csvTextContents):
-    """
-    Return numbers in the summary that don't appear in the rows sent.
-    """
-    allowed = numbersIn(csvTextContents) | ALLOWED_EXTRA
-    return sorted(numbersIn(summary) - allowed)
-
-def buildUserPrompt(csvTextContents, monthName):
-    USER_PROMPT = dedent("""\
+USER_PROMPT = dedent("""\
     Below are fifteen rows of NYC police precinct crime data for {month}, averaged 
     over 2022 to 2024. Summarize where reported incidents are higher and lower this 
     month.
@@ -154,8 +72,58 @@ def buildUserPrompt(csvTextContents, monthName):
     - note: context about precinct, when there is any
     
     {csvContent}
-    """)
+""")
 
+def parseNumbers(text):
+    return {float(n.replace(",", "")) for n in NUM_PATTERN.findall(text)}
+
+def validateSummary(summary, csvText, data):
+    errors = [] 
+    precincts = data["precincts"]
+
+    allowed = parseNumbers(csv_text) | ALLOWED_EXTRA
+    found = parseNumbers(summary)
+    invalid = sorted(found - allowed)
+
+    if invalidNumbers: 
+        errors.append("Invalid numbers: " + ", ".join(map(str, bad)))
+
+    if len(summary.split()) > MAX_WORDS:
+        errors.append(f"Over {MAX_WORDS} words")
+
+    if re.search(BLOCKED_WORDS, summary, re.IGNORECASE):
+        errors.append("Contains blocked words")
+    
+    if "_" in summary:
+        errors.append("Contains raw column/list names")
+
+    # can't have a precinct without its note!
+    for p, info in precincts.items():
+        note = info.get("note", "")
+        if not note:
+            continue
+        key = note.split(" (")[0].lower()
+        if re.search(rf"Precinct {p}\b", summary, re.I) and key not in summary.lower():
+            errors.append(f"Precinct {p} mentioned without its note ({key})")
+
+    # numbers in sentence that references a precinct belongs to that precinct
+    for sentence in re.split(r"[.!?;\n]", summary):
+        named = {int(n) for n in re.findall(r"\bPrecinct\s+(\d+)", sentence, re.I)}
+        for p in named:
+            if p not in precincts:
+                continue
+            own = {
+                float(v) for k, v in precincts[p].items()
+                if k != "note" and isinstance(v, (int, float))
+            } | {float(p)}
+            for n in NUM_PATTERN.findall(sentence):
+                if float(n.replace(",", "")) not in own | ALLOWED_EXTRA:
+                    errors.append(f"Number {n} doesn't belong to precinct {p}")
+    
+
+    return errors 
+
+def buildUserPrompt(csvTextContents, monthName):
     return USER_PROMPT.format(month=monthName, csvContent=csvTextContents)
 
 def callModel(messages):
@@ -173,12 +141,12 @@ def callModel(messages):
         )
         return resp.choices[0], "Groq"
     
-    except Exception as e:
+    except (APIConnectionError, APIStatusError) as e:
         print(f"Groq failed ({type(e).__name__}); falling back to OpenRouter")
         
         client = OpenAI(
             base_url="https://openrouter.ai/api/v1",
-            api_key=os.environ["OPENROUTER_API_KEY"]
+            api_key=os.getenv("OPENROUTER_API_KEY", "")
         )
 
         resp = client.chat.completions.create(
@@ -203,7 +171,7 @@ def generateSummary(rows, monthName, retries=3):
         text = (choice.message.content or "").strip()
 
         if text:
-            issues = findProblems(text, rows, csvText)
+            issues = validateSummary(text, rows, csvText)
         else:
             issues = [f"empty response (finish_reason={choice.finish_reason})"]
 
@@ -211,7 +179,6 @@ def generateSummary(rows, monthName, retries=3):
             return (text, provider)
 
         print(f"Attempt {attempt + 1} rejected: {issues}")
-        print(text)
 
         if text:
             messages = messages + [
