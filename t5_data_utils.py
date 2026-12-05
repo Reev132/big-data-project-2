@@ -12,10 +12,9 @@ import streamlit as st
 # Import stubs — swap these for real imports as teammates finish
 from t5_task_stubs import (
     get_monthly_outlook,
-    search_hotels,
-    get_best_months,
     get_attractions_and_neighborhoods,
 )
+from hotels import hotel_search
 
 # When Brian shares his real module, replace the stub import above with:
 # from task6 import get_best_months
@@ -38,24 +37,52 @@ def fetch_all_data(
     """
     results = {}
 
-    try:
-        results["t2_outlook"] = get_monthly_outlook(month)
-    except Exception as e:
-        results["t2_outlook"] = None
-        results["t2_error"]   = str(e)
+    # Task 2 — read Alen's pre-computed CSV
+    MONTH_NUMBER_TO_NAME = {
+        7: "july",
+        12: "december"
+    }
 
     try:
-        results["t4_hotels"] = search_hotels(check_in, nights, guests, max_price)
+        month_name = MONTH_NUMBER_TO_NAME.get(month)
+        if month_name is None:
+            raise ValueError(f"No outlook data available for month {month}. Available months: July and December.")
+        results["t2_outlook"] = pd.read_csv(f"t2_outlook_{month_name}.csv")
+    except Exception as e:
+        results["t2_outlook"] = None
+        results["t2_error"]  = str(e)
+
+    # Task 4 — call Zenna's function directly
+    try:
+        from datetime import date
+        check_in_date = date.fromisoformat(check_in)
+        raw_hotels = hotel_search(check_in_date, nights, guests, max_price)
+        rows = []
+        for h in raw_hotels:
+            rows.append({
+                "name":            h["name"],
+                "neighbourhood":   h["neighborhood"] or "Unknown",
+                "latitude":        h["coords"][1],
+                "longitude":       h["coords"][0],
+                "cheapest_site":   h["cheapest_rate"]["name"] if h["cheapest_rate"] else "N/A",
+                "price_per_night": h["cheapest_rate"]["rate"] if h["cheapest_rate"] else 0,
+                "total_price":     h["total_price"],
+                "retrieved_at":    datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+                "from_cache":      False,
+            })
+        results["t4_hotels"] = pd.DataFrame(rows)
     except Exception as e:
         results["t4_hotels"] = None
         results["t4_error"]  = str(e)
 
+    # Task 6 — read Brian's pre-computed CSV
     try:
-        results["t6_months"] = get_best_months()
+        results["t6_months"] = pd.read_csv("t6_best_months.csv")
     except Exception as e:
         results["t6_months"] = None
         results["t6_error"]  = str(e)
 
+    # Task 8 — read Zenna's pre-computed CSVs
     try:
         results["t8_attractions"], results["t8_neighborhoods"] = \
             get_attractions_and_neighborhoods(month)
@@ -63,9 +90,6 @@ def fetch_all_data(
         results["t8_attractions"]  = None
         results["t8_neighborhoods"] = None
         results["t8_error"]        = str(e)
-
-    results["fetched_at"] = datetime.datetime.now().isoformat()
-    return results
 
 
 # ── Format results as text for the LLM ───────────────────────────────────────
@@ -120,17 +144,17 @@ def build_sources(results: dict) -> str:
         from_cache   = hotels_df["from_cache"].iloc[0]
         retrieved_at = hotels_df["retrieved_at"].iloc[0]
         hotel_src = (
-            f"💾 Hotel prices: Xotelo API (**cached**, retrieved {retrieved_at})"
+            f"- Hotel prices: Xotelo API (**cached**, retrieved {retrieved_at})"
             if from_cache
-            else f"🌐 Hotel prices: Xotelo API (**live**, retrieved {retrieved_at})"
+            else f"- Hotel prices: Xotelo API (**live**, retrieved {retrieved_at})"
         )
     else:
-        hotel_src = "🏨 Hotel prices: unavailable"
+        hotel_src = "-Hotel prices: unavailable"
 
     return "\n".join([
-        f"🕐 Data assembled: {fetched}",
+        f"- Data assembled: {fetched}",
         hotel_src,
-        "📊 Incident data: NYC Open Data (2022–2024)",
-        "🌡️ Temperature data: city_temperature.csv",
-        "🗺️ Attractions: © OpenStreetMap contributors (ODbL)",
+        "- Incident data: NYC Open Data (2022–2024)",
+        "- Temperature data: city_temperature.csv",
+        "- Attractions: © OpenStreetMap contributors (ODbL)",
     ])
