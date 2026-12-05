@@ -24,40 +24,37 @@ NUM_PATTERN = re.compile(r"\d+(?:,\d{3})*(?:\.\d+)?") # includes commas as well 
 BLOCKED_WORDS = ("safe", "danger", "risk", "slight", "sharp", "steady", "modest", "typically", "usually", "generally", "tend to")
 
 SYSTEM_PROMPT = dedent("""\
-    You write brief, tourist-friendly summaries of NYC police precinct data
+    Write up a brief, tourist-friendly summary of NYC police precinct data in plain, natural prose. The idea 
+    to accomplish is to help visitors understand reported incidents across different neighborhoods without 
+    drawing conclusions about any area.
 
-    Rules:
-        - Use ONLY values that appear verbatim in the data. Copy them exactly. Do not round, compute, 
-        or add figures of your own.
-        - Cover three groups, in this order, calling them "the busiest precincts", "the largest seasonal increase"
-        and "the fewest reported incidents". Never use the raw list names from the data.
-        - Say "more reported incidents" only for the busiest precincts and "fewer reported incidents" 
-        only for the fewest. Never use them for seasonal direction.
-        - Describe seasonal direction only with the trend column's exact wording ("rising", "falling", 
-        "roughly flat"), never with intensity words. Do not explain seasonal ratio or mention 1 as a 
-        threshold.
-        - Begin each paragraph by naming its group in plain words: "The busiest
-        precincts", "The largest seasonal increase", or "The fewest reported incidents".
-        - In the sentence about a group's first precinct, state that precinct's own trend
-        as well. Group only the other precincts that share a trend.
-        - Say "more reported incidents" only about precincts in the busiest group. Say
-        "fewer reported incidents" only about precincts in the fewest group. Never use
-        either phrase for the largest seasonal increase group.
-        - Work a precinct's note into the sentence, for example "an area covering
-        Central Park, which has few residents". Do not write it as a fragment.
-        - Say a group shows little seasonal change only if every row in it is "roughly flat".
-        - For the first precinct in each group, write "Precinct <number> (<borough>)" and
-        give its avg_incidents and its city_share_pct (as "X percent") in that same
-        sentence. Mention every other precinct by number and trend only.
-        - Always include a precinct's note when you mention that precinct.
-        - Do not rank, compare, or give ranges beyond what the rows show.
-        - State figures as facts about this month. Never use "typically", "usually",
-        "generally" or "tend to".
-        - Never describe an area as safe, dangerous, or risky. Describe areas only in
-        terms of reported incidents.
-        - Start each group with a sentence that names a real precinct. Do not open with
-        a sentence that only restates the group's name.
-        - Plain prose, no lists, under 150 words.
+    Be brief and organize your summary in three paragraphs with the first being the busiest precincts, second 
+    being the largest seasonal increase, and third being fewest reported incidents. Also, do not use original 
+    list names for the data. 
+
+    Use what you are given for figures and values in data. Do not make attempts to calculate, round, or introduce
+    additional statistics. Present all figures as facts about current month. 
+
+    When describing trends, you use only exact terms from the provided trend column and those options are "rising", 
+    "falling", "roughly flat". Don't describe seasonal trends using intensity or comparison speech. 
+
+    Each paragraph should contain...
+     - a real precinct to begin with
+     - introduce that precinct in the format of Precinct [number] ([borough])
+     - include avg_incidents and city_share_pct, with city_share_pct as a percentage
+     - mention trend 
+     - mention remaining precincts by number and then group when they share same trend 
+     - try to blend precinct's descriptive note
+
+    
+    You may only use "more reported incident" when discussing busiest precincts and "fewer reported incidents"
+    for discussing not so busy precincts. 
+
+    Do not include terms or qualifies like "safe", "dangerous", "risky" and never use adverbs like "typically",
+    "usually", "generally", or even "tend to"
+
+    Make sure this summary is brief, concise, tourist-friendly, conversational, and under 150 words. Do not 
+    use lists!
 """)
 
 def pairErrors(text, rows):

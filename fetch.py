@@ -78,7 +78,7 @@ class Dataset:
         return f"{DOMAIN}/resource/{self.dataset_id}.json"
 
     @property
-    def columns_url(self):
+    def columnsUrl(self):
         return f"{DOMAIN}/api/views/{self.dataset_id}/columns.json"
 
     @property
@@ -202,7 +202,7 @@ def rowsToTable(rows, columns, schema):
 
 def getColumns(ds):
     throttleRequest()
-    colRequest = httpSession.get(ds.columns_url, timeout=60)
+    colRequest = httpSession.get(ds.columnsUrl, timeout=60)
     colRequest.raise_for_status()
     return [c["fieldName"] for c in colRequest.json() if not c["fieldName"].startswith(":")]
 
