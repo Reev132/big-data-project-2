@@ -10,12 +10,6 @@ from summarize import buildOutlook, pickLists
 import datetime
 import pandas as pd
 import streamlit as st
-
-# import stub data — swap these for real imports as teammates finish
-from t5_task_stubs import (
-    get_monthly_outlook,
-    get_attractions_and_neighborhoods,
-)
 from hotels import hotel_search
 
 
@@ -73,10 +67,13 @@ def fetch_all_data(
         results["t6_months"] = None
         results["t6_error"]  = str(e)
 
-    # Task 8 - read Zenna's pre-computed CSVs
+    # Task 8 — read Zenna's pre-computed CSVs
     try:
-        results["t8_attractions"], results["t8_neighborhoods"] = \
-            get_attractions_and_neighborhoods(month)
+        month_name = MONTH_NUMBER_TO_NAME.get(month)
+        if month_name is None:
+            raise ValueError(f"No attractions data available for month {month}. Available months: July.")
+        results["t8_attractions"] = pd.read_csv(f"t8_attractions_{month_name}.csv")
+        results["t8_neighborhoods"] = pd.read_csv(f"t8_neighborhoods_{month_name}.csv")
     except Exception as e:
         results["t8_attractions"]  = None
         results["t8_neighborhoods"] = None
