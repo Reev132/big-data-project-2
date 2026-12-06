@@ -1,0 +1,13 @@
+{
+  "chk_in": "2026-12-20",
+  "chk_out": "2026-12-23",
+  "currency": "USD",
+  "rates": [
+    {
+      "code": "HiltonImages",
+      "name": "Hampton",
+      "rate": 533,
+      "tax": null
+    }
+  ]
+}

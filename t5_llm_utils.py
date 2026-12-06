@@ -38,9 +38,14 @@ no explanation, no markdown, no backticks:
 
 Rules:
 - Infer "month" from "check_in" when possible.
+- If the user gives a month and day but NO year, assume the soonest date on or
+  after today and output a full "YYYY-MM-DD" (do NOT return null just because the
+  year was omitted).
 - Default "guests" to 1 only if the user clearly implies a solo trip; otherwise null.
 - If the user mentions a city other than {CITY}, still extract it accurately.
-- Never invent values; use null when unsure.
+- Carry over any details the user already gave earlier in the conversation; only
+  use null for fields the user has genuinely not provided yet.
+- Apart from the year-inference rule above, never invent values; use null when unsure.
 """.strip()
 
 _ANSWERER_SYSTEM = f"""
@@ -59,21 +64,30 @@ Rules:
 
 
 # ─ Core HTTP call
-def _groq_call(messages: list[dict], max_tokens: int = 1000) -> str:
-    """Make one call to the Groq API and return the reply text."""
-    r = requests.post(
-        GROQ_ENDPOINT,
-        headers={"Authorization": f"Bearer {os.environ['GROQ_API_KEY']}"},
-        json={
-            "model":       MODEL,
-            "temperature": 0,
-            "max_completion_tokens": max_tokens,
-            "messages":    messages,
-        },
-        timeout=180,
-    )
-    r.raise_for_status()
-    return r.json()["choices"][0]["message"]["content"]
+def _groq_call(messages: list[dict], max_tokens: int = 1000, retries: int = 4) -> str:
+    """Make one call to the Groq API and return the reply text.
+
+    Retries with backoff on 429 (rate limit) / 5xx, honouring the
+    Retry-After header when present.
+    """
+    for attempt in range(retries):
+        r = requests.post(
+            GROQ_ENDPOINT,
+            headers={"Authorization": f"Bearer {os.environ['GROQ_API_KEY']}"},
+            json={
+                "model":       MODEL,
+                "temperature": 0,
+                "max_completion_tokens": max_tokens,
+                "messages":    messages,
+            },
+            timeout=180,
+        )
+        if r.status_code in (429, 500, 502, 503) and attempt < retries - 1:
+            wait = float(r.headers.get("Retry-After", 2 ** attempt))
+            time.sleep(min(wait, 30))
+            continue
+        r.raise_for_status()
+        return r.json()["choices"][0]["message"]["content"]
 
 
 # - Step 1: Parse user message → structured JSON
@@ -82,7 +96,10 @@ def parse_user_request(user_message: str, history: list[dict]) -> dict:
     Sends the user's message (plus recent history) to the LLM and returns
     a dict with the 7 required fields. Raises ValueError on bad JSON.
     """
-    messages = [{"role": "system", "content": _PARSER_SYSTEM}]
+    import datetime
+    today = datetime.date.today().isoformat()
+    system = _PARSER_SYSTEM + f"\n\nToday's date is {today}."
+    messages = [{"role": "system", "content": system}]
 
     # Include up to 6 recent turns for context (helps with follow-up answers)
     for msg in history[-6:]:
@@ -110,11 +127,21 @@ def parse_user_request(user_message: str, history: list[dict]) -> dict:
 REQUIRED_FIELDS = ["check_in", "nights", "max_price_per_night", "month"]
 
 FOLLOWUP_QUESTIONS = {
-    "check_in":            "What dates are you planning to visit? (e.g. 'July 10th' or '2027-07-10')",
-    "nights":              "How many nights are you planning to stay?",
-    "max_price_per_night": "What's your nightly hotel budget in USD?",
-    "month":               "Which month are you visiting? I need that to pull the right incident and attraction data.",
+    "check_in":            "your check-in date (e.g. 'July 10th' or '2027-07-10')",
+    "nights":              "how many nights you'll stay",
+    "max_price_per_night": "your nightly hotel budget in USD",
+    "month":               "which month you're visiting",
 }
+
+
+def build_followup(missing: list[str]) -> str:
+    """Compose a single friendly question asking for all missing fields."""
+    parts = [FOLLOWUP_QUESTIONS.get(f, f) for f in missing]
+    if len(parts) == 1:
+        return f"Could you tell me {parts[0]}?"
+    if len(parts) == 2:
+        return f"Could you tell me {parts[0]} and {parts[1]}?"
+    return "Could you tell me " + ", ".join(parts[:-1]) + f", and {parts[-1]}?"
 
 DECLINE_MESSAGE = (
     f"I'm sorry, I can only help with travel to **{CITY}**! 🗽\n\n"
@@ -122,23 +149,31 @@ DECLINE_MESSAGE = (
     f"Would you like help planning a trip to {CITY} instead?"
 )
 
-def validate_parsed(fields: dict) -> tuple[str, str | None]:
+def validate_parsed(fields: dict):
     """
     Returns:
-      ("ok",          None)        — all good, proceed
-      ("wrong_city",  city_name)   — user asked about a different city
-      ("missing",     field_name)  — a required field is absent
-      ("invalid",     reason)      — value present but nonsensical
+      ("ok",          None)            — all good, proceed
+      ("wrong_city",  city_name)       — user asked about a different city
+      ("missing",     [field, ...])    — one or more required fields absent
+      ("invalid",     reason)          — value present but nonsensical
     """
     # Check city
     city_val = (fields.get("city") or "").strip().lower()
     if city_val and city_val not in CITY_ALIASES:
         return ("wrong_city", fields["city"])
 
-    # Check required fields
-    for field in REQUIRED_FIELDS:
-        if fields.get(field) is None:
-            return ("missing", field)
+    # Collect ALL missing required fields so we can ask for them in one go
+    missing = [f for f in REQUIRED_FIELDS if fields.get(f) is None]
+    # If check_in is present but unparseable, treat it as missing too
+    if fields.get("check_in") is not None:
+        import datetime
+        try:
+            datetime.datetime.strptime(fields["check_in"], "%Y-%m-%d")
+        except (ValueError, TypeError):
+            if "check_in" not in missing:
+                missing.append("check_in")
+    if missing:
+        return ("missing", missing)
 
     # Sanity checks
     if fields["nights"] <= 0:
@@ -147,13 +182,6 @@ def validate_parsed(fields: dict) -> tuple[str, str | None]:
         return ("invalid", "Budget must be a positive dollar amount.")
     if not (1 <= fields["month"] <= 12):
         return ("invalid", "Month must be between 1 and 12.")
-
-    # Validate date format
-    import datetime
-    try:
-        datetime.datetime.strptime(fields["check_in"], "%Y-%m-%d")
-    except ValueError:
-        return ("missing", "check_in")
 
     return ("ok", None)
 
@@ -173,28 +201,66 @@ def generate_answer(user_question: str, data_context: str) -> str:
     return _groq_call(messages, max_tokens=8000)
 
 
-# ── Step 4: Number-check ─────────────────────────────────────────────────────
-# Small integers (1–12 for months, years, etc.) that the LLM may use
-# legitimately without them appearing verbatim in the data.
-_ALLOWED_SMALL = (
-    {str(i) for i in range(1, 13)}          # months / small counts
-    | {"2022", "2023", "2024", "2025", "2026", "2027"}  # years
-)
+def generate_grounded_answer(
+    user_question: str, data_context: str, retries: int = 2
+) -> tuple[str, bool]:
+    """
+    Generate an answer and apply the Task-2 style number check before showing
+    it. If the answer contains numbers not grounded in the data, ask the model
+    to rewrite it (up to `retries` times). Returns (answer, passed_check).
+    """
+    answer = generate_answer(user_question, data_context)
+    if number_check(answer, data_context):
+        return answer, True
 
-def _extract_numbers(text: str) -> set[str]:
-    """Return every numeric token in text (integers and decimals)."""
-    return set(re.findall(r"\b\d+(?:\.\d+)?\b", text))
+    for _ in range(retries):
+        correction = (
+            "Your previous answer included numbers that are not present in the "
+            "provided data. Rewrite it using ONLY numbers that appear verbatim "
+            "in the data. Do not calculate, round, average, or invent any figure."
+        )
+        messages = [
+            {"role": "system", "content": _ANSWERER_SYSTEM},
+            {"role": "user", "content":
+                f"Traveler's question: {user_question}\n\n"
+                f"Use ONLY the following real data to answer:\n\n{data_context}"},
+            {"role": "assistant", "content": answer},
+            {"role": "user", "content": correction},
+        ]
+        answer = _groq_call(messages, max_tokens=8000)
+        if number_check(answer, data_context):
+            return answer, True
+
+    return answer, False
+
+
+# ── Step 4: Number-check (same idea as Task 2's validateSummary) ────────────
+# In the ANSWER (prose) a comma means a thousands separator: "46,668.0".
+# In the DATA CONTEXT (CSV) a comma is a column delimiter, so we must NOT
+# merge "145,435" into one number. Hence the two patterns below.
+_PROSE_NUM = re.compile(r"\d+(?:,\d{3})*(?:\.\d+)?")   # thousands-aware
+_CSV_NUM   = re.compile(r"\d+(?:\.\d+)?")              # comma = delimiter
+
+# Small counts (1–12) and recent years the LLM may legitimately use even if
+# they are not echoed verbatim from the data.
+_ALLOWED_EXTRA = (
+    {float(i) for i in range(1, 13)}
+    | {2022.0, 2023.0, 2024.0, 2025.0, 2026.0, 2027.0}
+)
 
 def number_check(llm_answer: str, data_context: str) -> bool:
     """
-    Returns True if every number in the LLM's answer either:
-      - appears in the data context, OR
-      - is in _ALLOWED_SMALL
-    Returns False otherwise (meaning the LLM hallucinated a number).
+    Returns True if every number in the LLM's answer either appears in the
+    data context or is an allowed small count / recent year. Returns False
+    if the LLM introduced a number that is not grounded in the data.
     """
-    answer_nums = _extract_numbers(llm_answer)
-    data_nums   = _extract_numbers(data_context)
-    unverified  = answer_nums - data_nums - _ALLOWED_SMALL
+    # Strip the unicode thin / non-breaking spaces the model uses as thousands
+    # separators (e.g. "46\u202f668.0"), same normalisation as Task 2.
+    normalised = llm_answer.replace("\u202f", "").replace("\u00a0", "")
+    answer_nums = {float(n.replace(",", "")) for n in _PROSE_NUM.findall(normalised)}
+    data_nums   = {float(n) for n in _CSV_NUM.findall(data_context)}
+    allowed     = data_nums | _ALLOWED_EXTRA
+    unverified  = sorted(answer_nums - allowed)
     if unverified:
         print(f"[number_check]  Unverified numbers: {unverified}")
     return len(unverified) == 0

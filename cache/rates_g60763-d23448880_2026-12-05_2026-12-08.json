@@ -1,0 +1,25 @@
+{
+  "chk_in": "2026-12-05",
+  "chk_out": "2026-12-08",
+  "currency": "USD",
+  "rates": [
+    {
+      "code": "HiltonImages",
+      "name": "Motto",
+      "rate": 348,
+      "tax": null
+    },
+    {
+      "code": "BookingCom",
+      "name": "Booking.com",
+      "rate": 329,
+      "tax": null
+    },
+    {
+      "code": "Agoda",
+      "name": "Agoda.com",
+      "rate": 329,
+      "tax": null
+    }
+  ]
+}
