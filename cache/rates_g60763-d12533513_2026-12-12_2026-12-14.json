@@ -1,0 +1,19 @@
+{
+  "chk_in": "2026-12-12",
+  "chk_out": "2026-12-14",
+  "currency": "USD",
+  "rates": [
+    {
+      "code": "CtripTA",
+      "name": "Trip.com",
+      "rate": 625,
+      "tax": null
+    },
+    {
+      "code": "Vio",
+      "name": "Vio.com",
+      "rate": 524,
+      "tax": null
+    }
+  ]
+}

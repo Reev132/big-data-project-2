@@ -1,0 +1,25 @@
+{
+  "chk_in": "2026-12-12",
+  "chk_out": "2026-12-14",
+  "currency": "USD",
+  "rates": [
+    {
+      "code": "BookingCom",
+      "name": "Booking.com",
+      "rate": 403,
+      "tax": null
+    },
+    {
+      "code": "Agoda",
+      "name": "Agoda.com",
+      "rate": 302,
+      "tax": null
+    },
+    {
+      "code": "Vio",
+      "name": "Vio.com",
+      "rate": 316,
+      "tax": null
+    }
+  ]
+}
