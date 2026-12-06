@@ -67,7 +67,7 @@ class Dataset:
 
     @property 
     def retrievalInfoPath(self):
-        return self.outDirectory / "retrieved_at.json"
+        return self.outDirectory / "_retrieved_at.json"
     
     def whereClause(self, start, end):
         return (

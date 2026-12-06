@@ -60,7 +60,7 @@ class DataFrameCleaner:
 STEPS = [
     ("duplicate reports", DataFrameCleaner.deduplicate),
     ("missing or out-of-range date", DataFrameCleaner.dropMissingDates),
-    ("missing precinct", DataFrameCleaner.dropMissingPrecincts),
+    ("missing neighbourhood (precinct)", DataFrameCleaner.dropMissingPrecincts),
     ("invalid coordinates", DataFrameCleaner.dropInvalidCoordinates),
     ("outside city", DataFrameCleaner.dropOutsideCity),
 ]

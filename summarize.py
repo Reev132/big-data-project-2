@@ -162,7 +162,11 @@ def pickLists(outlook):
     return rows
 
 def generateSummaryForMonth(month, src="neighbourhood_month.parquet"):
-    if month not in range(1, 13):
+    if isinstance(month, str):
+        names = {n.lower(): i for i, n in enumerate(calendar.month_name) if n}
+        month = names.get(month.strip().lower())
+    
+    if isinstance(month, int) and month not in range(1, 13):
         raise ValueError("month must be between 1 and 12")
 
     name = calendar.month_name[month]

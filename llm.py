@@ -2,7 +2,7 @@ import os
 import re
 
 from dotenv import load_dotenv
-from groq import Groq 
+from groq import Groq, APIConnectionError, APIStatusError
 from openai import OpenAI
 from textwrap import dedent
 
@@ -81,17 +81,17 @@ def validateSummary(summary, csvText, data):
     errors = [] 
     precincts = data["precincts"]
 
-    allowed = parseNumbers(csv_text) | ALLOWED_EXTRA
+    allowed = parseNumbers(csvText) | ALLOWED_EXTRA
     found = parseNumbers(summary)
     invalid = sorted(found - allowed)
 
-    if invalidNumbers: 
-        errors.append("Invalid numbers: " + ", ".join(map(str, bad)))
+    if invalid: 
+        errors.append("Invalid numbers: " + ", ".join(map(str, invalid)))
 
     if len(summary.split()) > MAX_WORDS:
         errors.append(f"Over {MAX_WORDS} words")
 
-    if re.search(BLOCKED_WORDS, summary, re.IGNORECASE):
+    if re.search("|".join(BLOCKED_WORDS), summary, re.IGNORECASE):
         errors.append("Contains blocked words")
     
     if "_" in summary:
@@ -103,12 +103,12 @@ def validateSummary(summary, csvText, data):
         if not note:
             continue
         key = note.split(" (")[0].lower()
-        if re.search(rf"Precinct {p}\b", summary, re.I) and key not in summary.lower():
+        if re.search(rf"Precinct {p}\b", summary, re.IGNORECASE) and key not in summary.lower():
             errors.append(f"Precinct {p} mentioned without its note ({key})")
 
     # numbers in sentence that references a precinct belongs to that precinct
-    for sentence in re.split(r"[.!?;\n]", summary):
-        named = {int(n) for n in re.findall(r"\bPrecinct\s+(\d+)", sentence, re.I)}
+    for sentence in re.split(r"\.(?!\d)|[.!?;\n]", summary):
+        named = {int(n) for n in re.findall(r"\bPrecinct\s+(\d+)", sentence, re.IGNORECASE)}
         for p in named:
             if p not in precincts:
                 continue
@@ -160,7 +160,13 @@ def callModel(messages):
 
 def generateSummary(rows, monthName, retries=3):
     csvText = rows.to_csv(index=False)
-    groqClient = Groq()
+    data = {
+        "precincts": {
+            int(r["precinct"]): r
+            for r in rows.drop_duplicates("precinct").to_dict("records")
+        }
+    }
+
     messages = [
         {"role": "system", "content": SYSTEM_PROMPT},
         {"role": "user", "content": buildUserPrompt(csvText, monthName)},
@@ -171,7 +177,7 @@ def generateSummary(rows, monthName, retries=3):
         text = (choice.message.content or "").strip()
 
         if text:
-            issues = validateSummary(text, rows, csvText)
+            issues = validateSummary(text, csvText, data)
         else:
             issues = [f"empty response (finish_reason={choice.finish_reason})"]
 
