@@ -5,6 +5,8 @@ helpers for fetching data from teammate functions and formatting
 it as text to send to the LLM.
 """
 
+from summarize import buildOutlook, pickLists
+
 import datetime
 import pandas as pd
 import streamlit as st
@@ -34,17 +36,9 @@ def fetch_all_data(
     """
     results = {}
 
-    # Task 2 - read Alen's pre-computed CSV
-    MONTH_NUMBER_TO_NAME = {
-        7: "july",
-        12: "december"
-    }
-
     try:
-        month_name = MONTH_NUMBER_TO_NAME.get(month)
-        if month_name is None:
-            raise ValueError(f"No outlook data available for month {month}. Available months: July and December.")
-        results["t2_outlook"] = pd.read_csv(f"t2_outlook_{month_name}.csv")
+        outlook = buildOutlook("neighbourhood_month.parquet", month)
+        results["t2_outlook"] = pickLists(outlook)
     except Exception as e:
         results["t2_outlook"] = None
         results["t2_error"]  = str(e)
