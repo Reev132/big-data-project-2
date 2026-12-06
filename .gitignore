@@ -229,3 +229,6 @@ __marimo__/
 
 # tmp files 
 *.tmp
+
+# raw folder 
+raw/
