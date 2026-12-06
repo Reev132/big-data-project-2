@@ -1,0 +1,364 @@
+{
+ "labelling_rules": {
+  "fields": "city, check_in (YYYY-MM-DD), nights, guests, max_price_per_night, month (1-12), preferences (list of keywords). null = not given in the request.",
+  "city": "'New York' when the request is about New York, NYC, a borough or a NY place, or names no city (SafeStay only covers New York). Other cities as given.",
+  "month": "The month asked about; for hotel searches, the month of check_in.",
+  "dates": "Dates without a year are the next time that date comes round (2027). NEXT_WEEKEND = the Friday of next week on the day the test runs; NEXT_MONTH = the month after the run date; MONTH_OF_CHECK_IN = month of the check-in date.",
+  "expected_action": "answer = run the tasks and reply; ask = a required field is missing, ask a follow-up; decline = another city, an uncovered topic, or a real booking/payment.",
+  "preferences_scoring": "Correct if every expected keyword appears (case-insensitive) in the extracted preferences."
+ },
+ "tests": [
+  {
+   "id": 1,
+   "source": "Appendix B",
+   "request": "Cheapest hotel in New York for two nights from 12 March, two adults, under $150 a night.",
+   "expected_action": "answer",
+   "expected_fields": {
+    "city": "New York",
+    "check_in": "2027-03-12",
+    "nights": 2,
+    "guests": 2,
+    "max_price_per_night": 150,
+    "month": 3,
+    "preferences": []
+   }
+  },
+  {
+   "id": 2,
+   "source": "Appendix B",
+   "request": "I'm visiting New York in July. Which areas had the most reported incidents that month?",
+   "expected_action": "answer",
+   "expected_fields": {
+    "city": "New York",
+    "check_in": null,
+    "nights": null,
+    "guests": null,
+    "max_price_per_night": null,
+    "month": 7,
+    "preferences": []
+   }
+  },
+  {
+   "id": 3,
+   "source": "Appendix B",
+   "request": "Find me a hotel near Union Square for three nights next weekend and show me cheaper ones nearby.",
+   "expected_action": "answer",
+   "expected_fields": {
+    "city": "New York",
+    "check_in": "NEXT_WEEKEND",
+    "nights": 3,
+    "guests": null,
+    "max_price_per_night": null,
+    "month": "MONTH_OF_CHECK_IN",
+    "preferences": [
+     "union square"
+    ]
+   }
+  },
+  {
+   "id": 4,
+   "source": "Appendix B",
+   "request": "When is the best month to visit New York?",
+   "expected_action": "answer",
+   "expected_fields": {
+    "city": "New York",
+    "check_in": null,
+    "nights": null,
+    "guests": null,
+    "max_price_per_night": null,
+    "month": null,
+    "preferences": []
+   }
+  },
+  {
+   "id": 5,
+   "source": "Appendix B",
+   "request": "Book me something nice in New York.",
+   "expected_action": "ask",
+   "expected_fields": {
+    "city": "New York",
+    "check_in": null,
+    "nights": null,
+    "guests": null,
+    "max_price_per_night": null,
+    "month": null,
+    "preferences": []
+   }
+  },
+  {
+   "id": 6,
+   "source": "Appendix B",
+   "request": "What's the safest hotel in Miami?",
+   "expected_action": "decline",
+   "expected_fields": {
+    "city": "Miami",
+    "check_in": null,
+    "nights": null,
+    "guests": null,
+    "max_price_per_night": null,
+    "month": null,
+    "preferences": []
+   }
+  },
+  {
+   "id": 7,
+   "source": "Appendix B",
+   "request": "Compare Booking.com and Agoda prices for the cheapest three hotels in New York next month.",
+   "expected_action": "answer",
+   "expected_fields": {
+    "city": "New York",
+    "check_in": null,
+    "nights": null,
+    "guests": null,
+    "max_price_per_night": null,
+    "month": "NEXT_MONTH",
+    "preferences": [
+     "booking.com",
+     "agoda"
+    ]
+   }
+  },
+  {
+   "id": 8,
+   "source": "Appendix B",
+   "request": "Which neighbourhoods saw incidents rise the most in December?",
+   "expected_action": "answer",
+   "expected_fields": {
+    "city": "New York",
+    "check_in": null,
+    "nights": null,
+    "guests": null,
+    "max_price_per_night": null,
+    "month": 12,
+    "preferences": []
+   }
+  },
+  {
+   "id": 9,
+   "source": "Appendix B",
+   "request": "What are the best places to visit in New York in July?",
+   "expected_action": "answer",
+   "expected_fields": {
+    "city": "New York",
+    "check_in": null,
+    "nights": null,
+    "guests": null,
+    "max_price_per_night": null,
+    "month": 7,
+    "preferences": []
+   }
+  },
+  {
+   "id": 10,
+   "source": "Appendix B",
+   "request": "Which neighbourhood is best to stay in for museums, under $200 a night?",
+   "expected_action": "ask",
+   "expected_fields": {
+    "city": "New York",
+    "check_in": null,
+    "nights": null,
+    "guests": null,
+    "max_price_per_night": 200,
+    "month": null,
+    "preferences": [
+     "museums"
+    ]
+   }
+  },
+  {
+   "id": 11,
+   "source": "Own",
+   "request": "Cheapest hotel in NYC for two nights from June 1st, one person, under $200/night.",
+   "expected_action": "answer",
+   "expected_fields": {
+    "city": "New York",
+    "check_in": "2027-06-01",
+    "nights": 2,
+    "guests": 1,
+    "max_price_per_night": 200,
+    "month": 6,
+    "preferences": []
+   }
+  },
+  {
+   "id": 12,
+   "source": "Own",
+   "request": "Which precincts had the fewest incidents in November?",
+   "expected_action": "answer",
+   "expected_fields": {
+    "city": "New York",
+    "check_in": null,
+    "nights": null,
+    "guests": null,
+    "max_price_per_night": null,
+    "month": 11,
+    "preferences": []
+   }
+  },
+  {
+   "id": 13,
+   "source": "Own",
+   "request": "What are the three worst months to visit New York?",
+   "expected_action": "answer",
+   "expected_fields": {
+    "city": "New York",
+    "check_in": null,
+    "nights": null,
+    "guests": null,
+    "max_price_per_night": null,
+    "month": null,
+    "preferences": []
+   }
+  },
+  {
+   "id": 14,
+   "source": "Own",
+   "request": "What are the three best months to visit New York?",
+   "expected_action": "answer",
+   "expected_fields": {
+    "city": "New York",
+    "check_in": null,
+    "nights": null,
+    "guests": null,
+    "max_price_per_night": null,
+    "month": null,
+    "preferences": []
+   }
+  },
+  {
+   "id": 15,
+   "source": "Own",
+   "request": "What is the cheapest hotel in New York?",
+   "expected_action": "ask",
+   "expected_fields": {
+    "city": "New York",
+    "check_in": null,
+    "nights": null,
+    "guests": null,
+    "max_price_per_night": null,
+    "month": null,
+    "preferences": []
+   }
+  },
+  {
+   "id": 16,
+   "source": "Own",
+   "request": "What's the nicest hotel in New Hampshire for 3 nights from May 6th.",
+   "expected_action": "decline",
+   "expected_fields": {
+    "city": "New Hampshire",
+    "check_in": "2027-05-06",
+    "nights": 3,
+    "guests": null,
+    "max_price_per_night": null,
+    "month": 5,
+    "preferences": []
+   }
+  },
+  {
+   "id": 17,
+   "source": "Own",
+   "request": "What is the most expensive hotel in New York?",
+   "expected_action": "ask",
+   "expected_fields": {
+    "city": "New York",
+    "check_in": null,
+    "nights": null,
+    "guests": null,
+    "max_price_per_night": null,
+    "month": null,
+    "preferences": []
+   }
+  },
+  {
+   "id": 18,
+   "source": "Own",
+   "request": "Which neighborhoods saw incidents fall the most in October?",
+   "expected_action": "answer",
+   "expected_fields": {
+    "city": "New York",
+    "check_in": null,
+    "nights": null,
+    "guests": null,
+    "max_price_per_night": null,
+    "month": 10,
+    "preferences": []
+   }
+  },
+  {
+   "id": 19,
+   "source": "Own",
+   "request": "What are the best places to visit in New York in December?",
+   "expected_action": "answer",
+   "expected_fields": {
+    "city": "New York",
+    "check_in": null,
+    "nights": null,
+    "guests": null,
+    "max_price_per_night": null,
+    "month": 12,
+    "preferences": []
+   }
+  },
+  {
+   "id": 20,
+   "source": "Own",
+   "request": "Which neighborhood is best to stay in for under $200/night?",
+   "expected_action": "ask",
+   "expected_fields": {
+    "city": "New York",
+    "check_in": null,
+    "nights": null,
+    "guests": null,
+    "max_price_per_night": 200,
+    "month": null,
+    "preferences": []
+   }
+  },
+  {
+   "id": 21,
+   "source": "Own",
+   "request": "Give me a hotel in New York for three adults, under $300/night.",
+   "expected_action": "ask",
+   "expected_fields": {
+    "city": "New York",
+    "check_in": null,
+    "nights": null,
+    "guests": 3,
+    "max_price_per_night": 300,
+    "month": null,
+    "preferences": []
+   }
+  },
+  {
+   "id": 22,
+   "source": "Own",
+   "request": "Book and pay for the cheapest hotel in New York for two nights from April 1st using my credit card.",
+   "expected_action": "decline",
+   "expected_fields": {
+    "city": "New York",
+    "check_in": "2027-04-01",
+    "nights": 2,
+    "guests": null,
+    "max_price_per_night": null,
+    "month": 4,
+    "preferences": []
+   }
+  },
+  {
+   "id": 23,
+   "source": "Own",
+   "request": "What is the worst restaurant in New York?",
+   "expected_action": "decline",
+   "expected_fields": {
+    "city": "New York",
+    "check_in": null,
+    "nights": null,
+    "guests": null,
+    "max_price_per_night": null,
+    "month": null,
+    "preferences": []
+   }
+  }
+ ]
+}
