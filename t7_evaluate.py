@@ -10,7 +10,7 @@ What it does:
     - did its answer pass the number check?
     - how long did it take and how many API calls did it make?
 
-Inputs : t7_tests.json      (25 requests: 10 from Appendix B + 15 of our own, with correct answers)
+Inputs : t7_tests.json      (23 requests: 10 from Appendix B + 13 of our own, with correct answers)
          Task 5 code        (t5_llm_utils.py, t5_data_utils.py - the assistant's steps)
 Outputs: t7_evaluation.csv  (one row per test - the required output)
          t7_results.md      (results table + list of failed tests, for the report)
@@ -34,9 +34,9 @@ RETRY_WAITS = (15, 30, 60)
 
 
 # =====================================================================================
-# Part 1 - Running C's Task 5 assistant on one request
+# Part 1 - Running Task 5 assistant on one request
 # =====================================================================================
-# The web app (t5_app.py) handles a message in these steps, all from C's files:
+# The web app (t5_app.py) handles a message in these steps:
 #   1. parse_user_request(text, history) -> the 7 fields   (t5_llm_utils.py)
 #   2. validate_parsed(fields)           -> "ok" / "wrong_city" / "missing" / "invalid"
 #   3. if "ok": fetch_all_data(...) + build_data_context(...)   (t5_data_utils.py: Tasks 2, 4, 6, 8)
@@ -50,7 +50,7 @@ _api_calls = 0        # LLM calls made for the current request
 
 
 def _setup_task5():
-    """Import C's Task 5 modules and wrap their Groq call so every call is counted and paced.
+    """Import Task 5 modules and wrap their Groq call so every call is counted and paced.
 
     Imported here (not at the top of the file) so that --dummy mode works without Task 5.
     Returns the two modules: L = t5_llm_utils (LLM steps), D = t5_data_utils (data steps).
@@ -59,10 +59,10 @@ def _setup_task5():
     import t5_llm_utils as L
     import t5_data_utils as D
 
-    original_groq_call = L._groq_call            # C's function that sends one request to Groq
+    original_groq_call = L._groq_call            
 
     def counted_groq_call(messages, max_tokens=1000):
-        """Same as C's _groq_call, but counts the call, pauses first, and retries on 429."""
+        """counts the call, pauses first, and retries on 429."""
         global _api_calls
         waits = (PAUSE_SECONDS,) + RETRY_WAITS     # first try after a short pause, then the retries
         for attempt, wait in enumerate(waits):
@@ -77,14 +77,13 @@ def _setup_task5():
                     continue                       # wait longer and try again
                 raise                              # another error, or out of retries
 
-    # C's functions look up _groq_call in their module each time they run,
-    # so replacing it here makes all of them use the counted version
+    
     L._groq_call = counted_groq_call
     return L, D
 
 
 def make_task5_assistant():
-    """Return a function that runs C's assistant on one request and reports the result."""
+    """Return a function that runs assistant on one request and reports the result."""
     L, D = _setup_task5()
 
     def run_request(text):
@@ -104,7 +103,7 @@ def make_task5_assistant():
         if not effective.get("city"):
             effective["city"] = "New York"
 
-        # Step 2: C's checks decide what the assistant does
+        # Step 2: decide what the assistant does
         status, info = L.validate_parsed(fields)
         if status == "wrong_city":                 # another city -> polite decline
             return {"fields": effective, "action": "decline",
