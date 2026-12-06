@@ -1,10 +1,10 @@
 # July outlook (2022-2024 average)
 
-The busiest precincts include Precinct 75 (Brooklyn North) with an average of 1565.0 incidents, accounting for 3.2 percent of the city’s total, and a rising trend; Precinct 14 is rising, Precinct 44 is rising, Precinct 40 is roughly flat, and Precinct 43 is roughly flat. These areas see more reported incidents this month.
+Precinct 75 (Brooklyn North) sees the most reported incident count this month, with an average of 1,565.0 incidents (3.2 % of the city) and a rising trend. Precincts 14 and 44 also have a rising trend, while precincts 40 and 43 are roughly flat.
 
-The largest seasonal increase features Precinct 100 (Queens South) with an average of 297.0 incidents, representing 0.6 percent of the city’s total, and a rising trend; Precinct 60 is rising, Precinct 30 is rising, Precinct 28 is rising, and Precinct 41 is rising.
+Precinct 100 (Queens South) shows the largest seasonal increase, averaging 297.0 incidents (0.6 % city share) and a rising trend. Precincts 60, 30, 28 and 41 share the same rising trend.
 
-The fewest reported incidents are found in Precinct 22 (Manhattan North) with an average of 37.7 incidents, making up 0.1 percent of the city’s total, a rising trend, and an area covering Central Park (few residents); Precinct 123 is roughly flat, Precinct 76 is roughly flat, Precinct 26 is roughly flat, and Precinct 100 is rising. These precincts have fewer reported incidents this month.
+Precinct 22 (Manhattan North) records the fewest reported incidents, averaging 37.7 incidents (0.1 % city share) with a rising trend; note: Central Park (few residents). Precincts 123, 76 and 26 are roughly flat, and precinct 100 is rising.
 
 | list                      |   precinct | borough         |   avg_incidents |   city_share_pct |   seasonal_ratio |   avg_persons |   avg_property | trend        | note                         |
 |:--------------------------|-----------:|:----------------|----------------:|-----------------:|-----------------:|--------------:|---------------:|:-------------|:-----------------------------|
@@ -24,4 +24,3 @@ The fewest reported incidents are found in Precinct 22 (Manhattan North) with 
 | fewest_incidents          |         26 | Manhattan North |           258   |              0.5 |             0.98 |          99.3 |          118   | roughly flat |                              |
 | fewest_incidents          |        100 | Queens South    |           297   |              0.6 |             1.27 |         120.7 |          139   | rising       |                              |
 
-_Summary brought to you by Groq._
