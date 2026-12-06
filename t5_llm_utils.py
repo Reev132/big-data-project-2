@@ -13,15 +13,14 @@ import time
 import requests
 from dotenv import load_dotenv
 load_dotenv()
-print("KEY LOADED:", os.environ.get("GROQ_API_KEY", "NOT FOUND"))
 
-# ── Config ──────────────────────────────────────────────────────────────────
+# ─ Config
 GROQ_ENDPOINT = "https://api.groq.com/openai/v1/chat/completions"
 MODEL         = "openai/gpt-oss-120b"
 CITY          = "New York City"
 CITY_ALIASES  = {"new york", "new york city", "nyc", "ny"}
 
-# ── System prompts ───────────────────────────────────────────────────────────
+# ─ System prompts
 _PARSER_SYSTEM = f"""
 You are a travel-request parser for {CITY}.
 Extract the following fields from the user's message and return ONLY valid JSON — 
@@ -59,7 +58,7 @@ Rules:
 """.strip()
 
 
-# ── Core HTTP call ───────────────────────────────────────────────────────────
+# ─ Core HTTP call
 def _groq_call(messages: list[dict], max_tokens: int = 1000) -> str:
     """Make one call to the Groq API and return the reply text."""
     r = requests.post(
@@ -77,7 +76,7 @@ def _groq_call(messages: list[dict], max_tokens: int = 1000) -> str:
     return r.json()["choices"][0]["message"]["content"]
 
 
-# ── Step 1: Parse user message → structured JSON ─────────────────────────────
+# - Step 1: Parse user message → structured JSON
 def parse_user_request(user_message: str, history: list[dict]) -> dict:
     """
     Sends the user's message (plus recent history) to the LLM and returns
@@ -107,7 +106,7 @@ def parse_user_request(user_message: str, history: list[dict]) -> dict:
     return parsed
 
 
-# ── Step 2: Validate the parsed fields ──────────────────────────────────────
+# ─ Step 2: Validate the parsed fields 
 REQUIRED_FIELDS = ["check_in", "nights", "max_price_per_night", "month"]
 
 FOLLOWUP_QUESTIONS = {

@@ -24,10 +24,9 @@ from t5_llm_utils  import (
 )
 from t5_data_utils import fetch_all_data, build_data_context, build_sources
 
-#  Page config 
+#  Page configuration
 st.set_page_config(
     page_title="NYC Travel Assistant",
-    page_icon="",
     layout="wide",
 )
 
@@ -39,12 +38,12 @@ MONTH_NAMES = [
 ]
 
 
-#  Session state initialisation 
+#  session state initialization 
 def _init_state():
     defaults = {
-        "messages":        [],   # list of {role, content, sources?}
-        "collected":       {},   # fields accumulated across turns
-        "awaiting_field":  None, # which field we last asked about
+        "messages":        [],   
+        "collected":       {},   
+        "awaiting_field":  None, 
     }
     for key, val in defaults.items():
         if key not in st.session_state:
@@ -53,18 +52,16 @@ def _init_state():
 _init_state()
 
 
-#  Tabs 
+#  tabs available 
 tab_chat, tab_map = st.tabs([" Chat Assistant", " Map Explorer"])
 
 
-# 
-#  CHAT PAGE
-# 
+#  chat page
 with tab_chat:
     st.title(" NYC Travel Assistant")
     st.caption("Ask me anything about planning your trip to New York City.")
 
-    # New conversation button
+    # new conversation button
     col_title, col_btn = st.columns([8, 2])
     with col_btn:
         if st.button(" New conversation", use_container_width=True):
@@ -75,7 +72,7 @@ with tab_chat:
 
     st.divider()
 
-    #  Render conversation history 
+    #  render conversation history 
     for msg in st.session_state.messages:
         with st.chat_message(msg["role"]):
             st.markdown(msg["content"])
@@ -83,21 +80,21 @@ with tab_chat:
                 with st.expander(" Data sources & timestamps"):
                     st.caption(msg["sources"])
 
-    #  Chat input 
+    #  chat input 
     user_input = st.chat_input(
         f"e.g. 'I'm going to NYC for 3 nights in July, budget $180/night'"
     )
 
     if user_input:
-        # Show user message immediately
+        # show user message immediately
         st.session_state.messages.append({"role": "user", "content": user_input})
         with st.chat_message("user"):
             st.markdown(user_input)
 
-        #  Process the message 
+        #  process the message 
         with st.chat_message("assistant"):
 
-            # 1. Parse with LLM
+            # parse with LLM
             with st.spinner("Understanding your request"):
                 try:
                     parsed = parse_user_request(
@@ -108,14 +105,14 @@ with tab_chat:
                     st.error(f"Couldn't parse your message: {e}")
                     st.stop()
 
-            # Merge new values into accumulated fields (carry info across turns)
+            # merge new values into accumulated fields (carry info across turns)
             for k, v in parsed.items():
                 if v is not None:
                     st.session_state.collected[k] = v
 
             fields = st.session_state.collected
 
-            # 2. Validate
+            # validate
             status, detail = validate_parsed(fields)
 
             if status == "wrong_city":
@@ -132,7 +129,7 @@ with tab_chat:
                 sources = ""
 
             else:
-                # 3. All fields present  fetch real data
+                # all fields present  fetch real data
                 with st.spinner(" Fetching data from your teammates' outputs"):
                     try:
                         results = fetch_all_data(
@@ -146,18 +143,18 @@ with tab_chat:
                         st.error(f"Data fetch error: {e}")
                         st.stop()
 
-                # 4. Format data as text
+                # format data as text
                 data_ctx = build_data_context(results, fields)
 
-                # 5. Generate LLM answer and number-check it
+                # generate LLM answer and number-check it
                 with st.spinner(" Writing your personalised answer"):
                     answer = generate_answer(user_input, data_ctx)
 
                     if not number_check(answer, data_ctx):
-                        # Retry once
+                        # retry once
                         answer = generate_answer(user_input, data_ctx)
                         if not number_check(answer, data_ctx):
-                            # Fallback: show tables directly
+                            # fallback: show tables directly
                             answer = (
                                 " I couldn't fully verify my answer, "
                                 "so here's the raw data instead:\n\n"
@@ -171,13 +168,13 @@ with tab_chat:
                 reply   = answer
                 sources = build_sources(results)
 
-            # Render the reply
+            # render the reply
             st.markdown(reply)
             if sources:
                 with st.expander(" Data sources & timestamps"):
                     st.caption(sources)
 
-        # Save to history
+        # save to history
         st.session_state.messages.append({
             "role":    "assistant",
             "content": reply,
@@ -185,9 +182,7 @@ with tab_chat:
         })
 
 
-# 
-#  MAP PAGE
-# 
+# map page
 with tab_map:
     st.title(" Explore New York City")
     st.caption(" OpenStreetMap contributors (ODbL)")
@@ -212,7 +207,7 @@ with tab_map:
     if st.button(" Load map", use_container_width=False):
         with st.spinner("Loading hotels and attractions"):
 
-            # Pick a check-in date ~90 days from now for hotel pricing
+            # pick a check-in date about 90 days from now for hotel pricing
             check_in = (
                 datetime.date.today() + datetime.timedelta(days=90)
             ).strftime("%Y-%m-%d")
@@ -229,7 +224,7 @@ with tab_map:
         attractions_df = results.get("t8_attractions")
         neighborhoods_df = results.get("t8_neighborhoods")
 
-        #  Build map dataframe 
+        #  build map dataframe 
         # st.map needs "lat" and "lon" columns;
         # optional "color" (hex) and "size" columns for styling
         map_rows = []

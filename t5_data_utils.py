@@ -1,7 +1,7 @@
 """
 data_utils.py
 ─────────────
-Helpers for fetching data from teammate functions and formatting
+helpers for fetching data from teammate functions and formatting
 it as text to send to the LLM.
 """
 
@@ -9,18 +9,15 @@ import datetime
 import pandas as pd
 import streamlit as st
 
-# Import stubs — swap these for real imports as teammates finish
+# import stub data — swap these for real imports as teammates finish
 from t5_task_stubs import (
     get_monthly_outlook,
     get_attractions_and_neighborhoods,
 )
 from hotels import hotel_search
 
-# When Brian shares his real module, replace the stub import above with:
-# from task6 import get_best_months
 
-
-# ── Fetch all data for a request ─────────────────────────────────────────────
+# ─ Fetch all data for a request ─────────────────────────────────────────────
 # st.cache_data means Streamlit won't re-run this if called with the same
 # arguments — no redundant API calls on every click!
 @st.cache_data(ttl=3600, show_spinner=False)
@@ -37,7 +34,7 @@ def fetch_all_data(
     """
     results = {}
 
-    # Task 2 — read Alen's pre-computed CSV
+    # Task 2 - read Alen's pre-computed CSV
     MONTH_NUMBER_TO_NAME = {
         7: "july",
         12: "december"
@@ -52,7 +49,7 @@ def fetch_all_data(
         results["t2_outlook"] = None
         results["t2_error"]  = str(e)
 
-    # Task 4 — call Zenna's function directly
+    # Task 4 - call Zenna's function directly
     try:
         from datetime import date
         check_in_date = date.fromisoformat(check_in)
@@ -75,14 +72,14 @@ def fetch_all_data(
         results["t4_hotels"] = None
         results["t4_error"]  = str(e)
 
-    # Task 6 — read Brian's pre-computed CSV
+    # Task 6 - read Brian's pre-computed CSV
     try:
         results["t6_months"] = pd.read_csv("t6_best_months.csv")
     except Exception as e:
         results["t6_months"] = None
         results["t6_error"]  = str(e)
 
-    # Task 8 — read Zenna's pre-computed CSVs
+    # Task 8 - read Zenna's pre-computed CSVs
     try:
         results["t8_attractions"], results["t8_neighborhoods"] = \
             get_attractions_and_neighborhoods(month)
@@ -92,7 +89,7 @@ def fetch_all_data(
         results["t8_error"]        = str(e)
 
 
-# ── Format results as text for the LLM ───────────────────────────────────────
+# format results as text for the LLM
 def build_data_context(results: dict, fields: dict) -> str:
     """
     Serialises all DataFrames as CSV text so the LLM can read them.
@@ -134,7 +131,7 @@ def build_data_context(results: dict, fields: dict) -> str:
     return "\n\n".join(parts)
 
 
-# ── Build a human-readable sources string ────────────────────────────────────
+# ─ Build a human-readable sources string
 def build_sources(results: dict) -> str:
     """Returns a markdown string crediting each data source."""
     fetched = results.get("fetched_at", "unknown time")
