@@ -107,19 +107,24 @@ def validateSummary(summary, csvText, data):
             errors.append(f"Precinct {p} mentioned without its note ({key})")
 
     # numbers in sentence that references a precinct belongs to that precinct
-    for sentence in re.split(r"\.(?!\d)|[.!?;\n]", summary):
+    for sentence in re.split(r"\.(?!\d)|[!?;\n]", summary):
         named = {int(n) for n in re.findall(r"\bPrecinct\s+(\d+)", sentence, re.IGNORECASE)}
+        named = [p for p in named if p in precincts]
+
+        if not named: 
+            continue 
+        
+        ok = {float(p) for p in named} | ALLOWED_EXTRA
+
         for p in named:
-            if p not in precincts:
-                continue
-            own = {
+            ok |= { 
                 float(v) for k, v in precincts[p].items()
                 if k != "note" and isinstance(v, (int, float))
-            } | {float(p)}
-            for n in NUM_PATTERN.findall(sentence):
-                if float(n.replace(",", "")) not in own | ALLOWED_EXTRA:
-                    errors.append(f"Number {n} doesn't belong to precinct {p}")
-    
+            }
+        
+        for n in NUM_PATTERN.findall(sentence):
+            if float(n.replace(",", "")) not in ok:
+                errors.append(f"Number {n} not tied to precincts named in: {sentence.strip()[:60]}")
 
     return errors 
 
