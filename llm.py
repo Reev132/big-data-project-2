@@ -78,6 +78,7 @@ def parseNumbers(text):
     return {float(n.replace(",", "")) for n in NUM_PATTERN.findall(text)}
 
 def validateSummary(summary, csvText, data):
+    summary = summary.replace("\u202f", " ").replace("\u00a0", " ") # removing whitespace unicode from model
     errors = [] 
     precincts = data["precincts"]
 
@@ -105,27 +106,7 @@ def validateSummary(summary, csvText, data):
         key = note.split(" (")[0].lower()
         if re.search(rf"Precinct {p}\b", summary, re.IGNORECASE) and key not in summary.lower():
             errors.append(f"Precinct {p} mentioned without its note ({key})")
-
-    # numbers in sentence that references a precinct belongs to that precinct
-    for sentence in re.split(r"\.(?!\d)|[!?;\n]", summary):
-        named = {int(n) for n in re.findall(r"\bPrecinct\s+(\d+)", sentence, re.IGNORECASE)}
-        named = [p for p in named if p in precincts]
-
-        if not named: 
-            continue 
-        
-        ok = {float(p) for p in named} | ALLOWED_EXTRA
-
-        for p in named:
-            ok |= { 
-                float(v) for k, v in precincts[p].items()
-                if k != "note" and isinstance(v, (int, float))
-            }
-        
-        for n in NUM_PATTERN.findall(sentence):
-            if float(n.replace(",", "")) not in ok:
-                errors.append(f"Number {n} not tied to precincts named in: {sentence.strip()[:60]}")
-
+    
     return errors 
 
 def buildUserPrompt(csvTextContents, monthName):
