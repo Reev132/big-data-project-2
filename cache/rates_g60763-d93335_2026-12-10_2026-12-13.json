@@ -1,0 +1,19 @@
+{
+  "chk_in": "2026-12-10",
+  "chk_out": "2026-12-13",
+  "currency": "USD",
+  "rates": [
+    {
+      "code": "TravelClickCPA",
+      "name": "Official Hotel",
+      "rate": 2306,
+      "tax": null
+    },
+    {
+      "code": "Vio",
+      "name": "Vio.com",
+      "rate": 1945,
+      "tax": null
+    }
+  ]
+}

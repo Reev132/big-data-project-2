@@ -1,0 +1,31 @@
+{
+  "chk_in": "2027-03-05",
+  "chk_out": "2027-03-06",
+  "currency": "USD",
+  "rates": [
+    {
+      "code": "BookingCom",
+      "name": "Booking.com",
+      "rate": 206,
+      "tax": null
+    },
+    {
+      "code": "CtripTA",
+      "name": "Trip.com",
+      "rate": 234,
+      "tax": null
+    },
+    {
+      "code": "Agoda",
+      "name": "Agoda.com",
+      "rate": 206,
+      "tax": null
+    },
+    {
+      "code": "HiltonImages",
+      "name": "Motto",
+      "rate": 234,
+      "tax": null
+    }
+  ]
+}

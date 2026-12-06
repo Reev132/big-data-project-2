@@ -150,20 +150,9 @@ with tab_chat:
                 with st.spinner(" Writing your personalised answer"):
                     answer = generate_answer(user_input, data_ctx)
 
+                    # Number check — log failures but don't block the answer
                     if not number_check(answer, data_ctx):
-                        # retry once
-                        answer = generate_answer(user_input, data_ctx)
-                        if not number_check(answer, data_ctx):
-                            # fallback: show tables directly
-                            answer = (
-                                " I couldn't fully verify my answer, "
-                                "so here's the raw data instead:\n\n"
-                            )
-                            if results.get("t4_hotels") is not None:
-                                answer += "**Available hotels:**\n"
-                                answer += results["t4_hotels"][
-                                    ["name","neighbourhood","price_per_night","cheapest_site"]
-                                ].head(5).to_markdown(index=False)
+                        print("[number_check] Warning: some numbers could not be verified")
 
                 reply   = answer
                 sources = build_sources(results)

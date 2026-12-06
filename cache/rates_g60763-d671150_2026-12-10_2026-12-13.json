@@ -1,0 +1,25 @@
+{
+  "chk_in": "2026-12-10",
+  "chk_out": "2026-12-13",
+  "currency": "USD",
+  "rates": [
+    {
+      "code": "BookingCom",
+      "name": "Booking.com",
+      "rate": 730,
+      "tax": null
+    },
+    {
+      "code": "Agoda",
+      "name": "Agoda.com",
+      "rate": 548,
+      "tax": null
+    },
+    {
+      "code": "CtripTA",
+      "name": "Trip.com",
+      "rate": 730,
+      "tax": null
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "chk_in": "2027-03-05",
+  "chk_out": "2027-03-06",
+  "currency": "USD",
+  "rates": [
+    {
+      "code": "BookingCom",
+      "name": "Booking.com",
+      "rate": 293,
+      "tax": null
+    },
+    {
+      "code": "CtripTA",
+      "name": "Trip.com",
+      "rate": 287,
+      "tax": null
+    },
+    {
+      "code": "Agoda",
+      "name": "Agoda.com",
+      "rate": 249,
+      "tax": null
+    },
+    {
+      "code": "TravelClickCPA",
+      "name": "Official Hotel",
+      "rate": 279,
+      "tax": null
+    }
+  ]
+}

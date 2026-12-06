@@ -1,0 +1,31 @@
+{
+  "chk_in": "2027-03-05",
+  "chk_out": "2027-03-06",
+  "currency": "USD",
+  "rates": [
+    {
+      "code": "CtripTA",
+      "name": "Trip.com",
+      "rate": 378,
+      "tax": null
+    },
+    {
+      "code": "Agoda",
+      "name": "Agoda.com",
+      "rate": 247,
+      "tax": null
+    },
+    {
+      "code": "Vio",
+      "name": "Vio.com",
+      "rate": 272,
+      "tax": null
+    },
+    {
+      "code": "Klook",
+      "name": "KLOOK",
+      "rate": 392,
+      "tax": null
+    }
+  ]
+}

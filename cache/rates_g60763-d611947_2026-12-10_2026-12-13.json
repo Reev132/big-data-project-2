@@ -1,0 +1,31 @@
+{
+  "chk_in": "2026-12-10",
+  "chk_out": "2026-12-13",
+  "currency": "USD",
+  "rates": [
+    {
+      "code": "HiltonImages",
+      "name": "Hilton",
+      "rate": 1068,
+      "tax": null
+    },
+    {
+      "code": "BookingCom",
+      "name": "Booking.com",
+      "rate": 1068,
+      "tax": null
+    },
+    {
+      "code": "Agoda",
+      "name": "Agoda.com",
+      "rate": 1068,
+      "tax": null
+    },
+    {
+      "code": "CtripTA",
+      "name": "Trip.com",
+      "rate": 1068,
+      "tax": null
+    }
+  ]
+}

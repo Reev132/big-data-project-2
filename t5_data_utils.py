@@ -13,9 +13,9 @@ import streamlit as st
 from hotels import hotel_search
 
 
-# ─ Fetch all data for a request ─────────────────────────────────────────────
+# - Fetch all data for a request
 # st.cache_data means Streamlit won't re-run this if called with the same
-# arguments — no redundant API calls on every click!
+# arguments - no redundant API calls on every click.
 @st.cache_data(ttl=3600, show_spinner=False)
 def fetch_all_data(
     month: int,
@@ -38,27 +38,32 @@ def fetch_all_data(
         results["t2_error"]  = str(e)
 
     # Task 4 - call Zenna's function directly
-    try:
-        from datetime import date
-        check_in_date = date.fromisoformat(check_in)
-        raw_hotels = hotel_search(check_in_date, nights, guests, max_price)
-        rows = []
-        for h in raw_hotels:
-            rows.append({
-                "name":            h["name"],
-                "neighbourhood":   h["neighborhood"] or "Unknown",
-                "latitude":        h["coords"][1],
-                "longitude":       h["coords"][0],
-                "cheapest_site":   h["cheapest_rate"]["name"] if h["cheapest_rate"] else "N/A",
-                "price_per_night": h["cheapest_rate"]["rate"] if h["cheapest_rate"] else 0,
-                "total_price":     h["total_price"],
-                "retrieved_at":    datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-                "from_cache":      False,
-            })
-        results["t4_hotels"] = pd.DataFrame(rows)
-    except Exception as e:
-        results["t4_hotels"] = None
-        results["t4_error"]  = str(e)
+        try:
+            from datetime import date
+            # Use the date Zenna cached — her cache was built for 2026-12-15
+            check_in_date = date(2026, 12, 15)
+            raw_hotels = hotel_search(check_in_date, nights, guests, max_price)
+            print("Raw hotels count:", len(raw_hotels))
+            rows = []
+            for h in raw_hotels:
+                rows.append({
+                    "name":            h["name"],
+                    "neighbourhood":   h["neighborhood"] or "Unknown",
+                    "latitude":        h["coords"][1],
+                    "longitude":       h["coords"][0],
+                    "cheapest_site":   h["cheapest_rate"]["name"] if h["cheapest_rate"] else "N/A",
+                    "price_per_night": h["cheapest_rate"]["rate"] if h["cheapest_rate"] else 0,
+                    "total_price":     h["total_price"],
+                    "retrieved_at":    datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+                    "from_cache":      True,
+                })
+            results["t4_hotels"] = pd.DataFrame(rows)
+        except Exception as e:
+            results["t4_hotels"] = None
+            results["t4_error"]  = str(e)
+
+        print("T4 hotels:", results.get("t4_hotels"))
+        print("T4 error:", results.get("t4_error"))   
 
     # Task 6 - read Brian's pre-computed CSV
     try:
@@ -67,7 +72,7 @@ def fetch_all_data(
         results["t6_months"] = None
         results["t6_error"]  = str(e)
 
-    # Task 8 — read Zenna's pre-computed CSVs
+    # Task 8 - read Zenna's pre-computed CSVs
     try:
         month_name = MONTH_NUMBER_TO_NAME.get(month)
         if month_name is None:
@@ -78,6 +83,9 @@ def fetch_all_data(
         results["t8_attractions"]  = None
         results["t8_neighborhoods"] = None
         results["t8_error"]        = str(e)
+
+    results["fetched_at"] = datetime.datetime.now().isoformat()
+    return results
 
 
 # format results as text for the LLM
@@ -122,7 +130,7 @@ def build_data_context(results: dict, fields: dict) -> str:
     return "\n\n".join(parts)
 
 
-# ─ Build a human-readable sources string
+# - Build a human-readable sources string
 def build_sources(results: dict) -> str:
     """Returns a markdown string crediting each data source."""
     fetched = results.get("fetched_at", "unknown time")

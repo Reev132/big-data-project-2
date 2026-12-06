@@ -137,5 +137,5 @@ if __name__ == "__main__":
     csv_write_hotels(
         "t4_nearby.csv",
         nearby,
-        f"Nearby hotels for #{hotel_search[0]["name"]} and #{hotel_search[1]["name"]}",
+        f"Nearby hotels for #{hotel_search[0]['name']} and #{hotel_search[1]['name']}",
     )

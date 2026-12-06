@@ -1,0 +1,25 @@
+{
+  "chk_in": "2027-03-05",
+  "chk_out": "2027-03-06",
+  "currency": "USD",
+  "rates": [
+    {
+      "code": "BookingCom",
+      "name": "Booking.com",
+      "rate": 232,
+      "tax": null
+    },
+    {
+      "code": "CtripTA",
+      "name": "Trip.com",
+      "rate": 298,
+      "tax": null
+    },
+    {
+      "code": "Vio",
+      "name": "Vio.com",
+      "rate": 217,
+      "tax": null
+    }
+  ]
+}
