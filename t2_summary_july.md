@@ -1,10 +1,10 @@
 # July outlook (2022-2024 average)
 
-Precinct 75 (Brooklyn North) sees the most reported incident count this month, with an average of 1,565.0 incidents (3.2 % of the city) and a rising trend. Precincts 14 and 44 also have a rising trend, while precincts 40 and 43 are roughly flat.
+Precinct 75 (Brooklyn North) sees more reported incidents with an average of 1565.0 cases, making up 3.2 % of the city total, and the trend is rising. The other precincts with higher counts are 14 and 44, also rising, while 40 and 43 are roughly flat.
 
-Precinct 100 (Queens South) shows the largest seasonal increase, averaging 297.0 incidents (0.6 % city share) and a rising trend. Precincts 60, 30, 28 and 41 share the same rising trend.
+Precinct 100 (Queens South) shows the largest seasonal increase, averaging 297.0 incidents (0.6 % of the city) and a rising trend. The remaining precincts with notable seasonal spikes are 60, 30, 28 and 41, all listed as rising.
 
-Precinct 22 (Manhattan North) records the fewest reported incidents, averaging 37.7 incidents (0.1 % city share) with a rising trend; note: Central Park (few residents). Precincts 123, 76 and 26 are roughly flat, and precinct 100 is rising.
+Precinct 22 (Manhattan North) records fewer reported incidents, averaging just 37.7 cases (0.1 % of the city) with a rising trend; note: Central Park (few residents). Other low‑incident precincts are 123, 76 and 26, each roughly flat, while 100 is rising.
 
 | list                      |   precinct | borough         |   avg_incidents |   city_share_pct |   seasonal_ratio |   avg_persons |   avg_property | trend        | note                         |
 |:--------------------------|-----------:|:----------------|----------------:|-----------------:|-----------------:|--------------:|---------------:|:-------------|:-----------------------------|

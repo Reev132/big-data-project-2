@@ -1,10 +1,10 @@
 # December outlook (2022-2024 average)
 
-Precinct 75 (Brooklyn North) reports the most more reported incident this month, averaging 1337.0 incidents (3.0 % of the city) with a falling trend. Precincts 14, 40, 44 and 43 each have fewer more reported incident counts—1262.7, 1189.3, 1066.3 and 1034.3 respectively—and all share a roughly flat trend.
+Precinct 75 (Brooklyn North) sees more reported incidents with an average of 1337.0, accounting for 3.0 % of the city’s total, and the trend is falling. The other precincts with higher counts are 14, 40, 44 and 43, all showing a roughly flat trend.
 
-Precinct 18 (Manhattan South) shows the largest seasonal increase, averaging 879.7 incidents (2.0 % city share) and a rising trend. Precincts 14, 123, 40 and 112 each have a roughly flat trend.
+Precinct 18 (Manhattan South) records the largest seasonal increase, averaging 879.7 incidents (2.0 % city share) and the trend is rising. The remaining precincts with notable seasonal rises are 14, 123, 40 and 112, each with a roughly flat trend.
 
-Precinct 22 (Manhattan North) has the fewest fewer reported incidents, with an average of 14.3 incidents (0.0 % city share) and a falling trend; its note mentions Central Park (few residents). Precincts 100, 76 and 26 also have falling trends, while Precinct 123 remains roughly flat.
+Precinct 22 (Manhattan North) has fewer reported incidents, averaging 14.3 (0.0 % city share) and the trend is falling; note: Central Park (few residents). Other precincts with low counts are 100, 76 and 26, also falling, while 123 remains roughly flat.
 
 | list                      |   precinct | borough         |   avg_incidents |   city_share_pct |   seasonal_ratio |   avg_persons |   avg_property | trend        | note                         |
 |:--------------------------|-----------:|:----------------|----------------:|-----------------:|-----------------:|--------------:|---------------:|:-------------|:-----------------------------|
