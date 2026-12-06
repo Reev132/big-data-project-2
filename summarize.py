@@ -174,7 +174,7 @@ def generateSummaryForMonth(month, src="neighbourhood_month.parquet"):
     selectedRows = pickLists(outlookTable)
 
     outlookTable.round(2).to_csv(f"t2_outlook_{name.lower()}.csv", index=False)
-    generatedSummary, provider = generateSummary(selectedRows, name)
+    generatedSummary = generateSummary(selectedRows, name)
 
     with open(f"t2_summary_{name.lower()}.md", "w") as f: 
         f.write(f"# {name} outlook (2022-2024 average)\n\n")
@@ -185,6 +185,3 @@ def generateSummaryForMonth(month, src="neighbourhood_month.parquet"):
             print("Failed to generate summary therefore table only!")
         
         f.write(selectedRows.to_markdown(index=False) + "\n\n")
-
-        if provider:
-            f.write(f"_Summary brought to you by {provider}._")

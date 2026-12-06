@@ -187,7 +187,7 @@ def generateSummary(rows, monthName, retries=3):
             issues = [f"empty response (finish_reason={choice.finish_reason})"]
 
         if not issues:
-            return (text, provider)
+            return text
 
         print(f"Attempt {attempt + 1} rejected: {issues}")
 
@@ -197,4 +197,4 @@ def generateSummary(rows, monthName, retries=3):
                 {"role": "user", "content": f"Rejected: {'; '.join(issues)}. Rewrite it fixing these and following all the rules."},
             ]
 
-    return (None, None)
+    return None
